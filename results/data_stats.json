@@ -1,0 +1,59 @@
+{
+  "train": {
+    "split": "train",
+    "papers": 888,
+    "chunks": 53439,
+    "paragraph_chunks": 46882,
+    "caption_chunks": 6557,
+    "evidence_strings": 4062,
+    "evidence_mapping": {
+      "exact": 4062,
+      "heading_skipped": 147
+    },
+    "evidence_mapping_rate": 1.0,
+    "questions_total": 2593,
+    "annotations_kept": 2305,
+    "annotations_unanswerable": 281,
+    "questions_excluded": 356,
+    "annotations_no_evidence": 89,
+    "questions_eval": 2237,
+    "questions_single": 1459,
+    "questions_multi": 778,
+    "answer_types": {
+      "abstractive": 605,
+      "extractive": 1314,
+      "boolean": 318
+    }
+  },
+  "tune": {
+    "questions_eval": 300,
+    "questions_multi": 104,
+    "seed": 6400
+  },
+  "val": {
+    "split": "val",
+    "papers": 281,
+    "chunks": 15195,
+    "paragraph_chunks": 13266,
+    "caption_chunks": 1929,
+    "evidence_strings": 2679,
+    "evidence_mapping": {
+      "exact": 2679,
+      "heading_skipped": 129
+    },
+    "evidence_mapping_rate": 1.0,
+    "questions_total": 1005,
+    "annotations_kept": 1546,
+    "annotations_unanswerable": 163,
+    "questions_excluded": 82,
+    "annotations_no_evidence": 55,
+    "questions_eval": 923,
+    "questions_single": 699,
+    "questions_multi": 224,
+    "answer_types": {
+      "extractive": 542,
+      "abstractive": 271,
+      "boolean": 110
+    }
+  }
+}
