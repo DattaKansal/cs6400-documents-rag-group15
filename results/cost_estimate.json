@@ -1,0 +1,51 @@
+{
+  "input_token_source": "count_tokens API",
+  "avg_input_tokens": {
+    "answer": 1180,
+    "decompose": 70,
+    "judge": 294
+  },
+  "workloads": [
+    {
+      "workload": "answer generation",
+      "calls": 19600,
+      "avg_input_tokens": 1180,
+      "output_tokens": 150,
+      "claude-haiku-5-5": 3.7828,
+      "claude-sonnet-5-5": 75.656,
+      "claude-opus-5-5": 151.312
+    },
+    {
+      "workload": "question decomposition",
+      "calls": 2450,
+      "avg_input_tokens": 70,
+      "output_tokens": 100,
+      "claude-haiku-5-5": 0.13965,
+      "claude-sonnet-5-5": 2.793,
+      "claude-opus-5-5": 5.586
+    },
+    {
+      "workload": "gap filling (stretch)",
+      "calls": 4900,
+      "avg_input_tokens": 1180,
+      "output_tokens": 150,
+      "claude-haiku-5-5": 0.9457,
+      "claude-sonnet-5-5": 18.914,
+      "claude-opus-5-5": 37.828
+    },
+    {
+      "workload": "aspect-coverage judge check",
+      "calls": 3000,
+      "avg_input_tokens": 294,
+      "output_tokens": 20,
+      "claude-haiku-5-5": 0.1182,
+      "claude-sonnet-5-5": 2.364,
+      "claude-opus-5-5": 4.728
+    }
+  ],
+  "totals_standard": {
+    "claude-haiku-5-5": 4.98635,
+    "claude-sonnet-5-5": 99.727,
+    "claude-opus-5-5": 199.454
+  }
+}

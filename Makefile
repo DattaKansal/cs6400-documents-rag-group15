@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup data test sanity
+.PHONY: setup data test sanity cost llm-usage
 
 setup:
 	python3 -m venv .venv
@@ -17,3 +17,9 @@ sanity:
 	$(PY) -m scripts.sanity_runs --split val
 	$(PY) -m scripts.evaluate --run runs/oracle_val.jsonl --split val
 	$(PY) -m scripts.evaluate --run runs/random_val.jsonl --split val
+
+cost:
+	$(PY) -m scripts.estimate_cost
+
+llm-usage:
+	$(PY) -m scripts.llm_usage

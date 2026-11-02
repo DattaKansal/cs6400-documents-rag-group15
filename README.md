@@ -42,6 +42,20 @@ Complete Evidence Recall@k, Evidence Recall@k, Precision@k, Hit@k (k = 1, 3, 5, 
 - Results are reported overall and split into single- and multi-evidence questions.
 - See the docstring of `src/eval/metrics.py` for the exact definitions.
 
+## LLM calls
+Only the answer-generation and aspect/gap-filling steps call Claude; retrieval and evaluation never do.
+```python
+from src.llm.client import LLMClient, response_text
+llm = LLMClient()                      # default model claude-haiku-5-5, effort low
+r = llm.complete("Question ...", system="...", tag="answer")
+print(response_text(r))
+```
+- Key: copy `.env.example` to `.env` and add your own key.
+- Every response is cached in `cache/llm.sqlite`, keyed on the exact request, so repeat runs are free and identical.
+- `LLM_OFFLINE=1` reads only from the cache (no key needed) and raises `CacheMiss` on anything new.
+- `complete_batch` sends uncached requests through the Batch API (50% off).
+- `make llm-usage` totals calls, tokens and cost from the cache. `make cost` estimates the full-project cost.
+
 ## Git workflow
 - Work on a feature branch and open a PR into `main`; a teammate reviews before merging.
 - API keys live only in your local `.env` (see `.env.example`). Never commit them.
