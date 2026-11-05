@@ -82,7 +82,7 @@ def main():
                     "elapsed_seconds": time.perf_counter() - started,
                     "question_seconds_median": float(np.median(latencies)),
                     "question_seconds_p95": float(np.percentile(latencies, 95)),
-                    "latency_note": "end-to-end scoring per question; first includes model load; cache affects latency",
+                    "latency_note": "end-to-end scoring per question; first cache miss includes model load; cache affects latency",
                     "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
                     "platform": platform.platform(),
                     "versions": {name: version(name) for name in ["torch", "transformers", "numpy"]}}
