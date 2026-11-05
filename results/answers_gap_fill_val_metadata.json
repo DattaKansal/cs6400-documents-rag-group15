@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "/Users/aksharravichandran/Documents/GitHub/cs6400-documents-rag-group15/runs/gap_fill_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 957,
+    "misses": 0,
+    "cost_usd": 0.0
+  },
+  "answer_retries": 27,
+  "answer_second_retries": 7,
+  "answer_text_fallbacks": 3
+}

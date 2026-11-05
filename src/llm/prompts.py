@@ -2,13 +2,32 @@
 
 ANSWER_SYSTEM = (
     "You answer questions about a scientific paper using only the numbered paragraphs provided. "
-    "Cite the paragraphs you use as [1], [2], etc. If the paragraphs do not contain the answer, "
-    "reply exactly: Unanswerable."
+    "Give the shortest direct answer supported by the text; do not explain, restate the question, "
+    "or add background. For a yes/no question, begin with exactly Yes or No. "
+    "Cite supporting paragraphs inline as [1], [2], etc. If the paragraphs do not contain the answer, "
+    "use the answer Unanswerable. Return strict JSON with exactly two keys: answer (a string including "
+    "inline citations) and citations (the unique one-based paragraph numbers used). Return no markdown."
 )
 
 DECOMPOSE_SYSTEM = (
     "Split the question into the 1-4 distinct pieces of information needed to answer it. "
     "Return one piece per line, with no numbering or extra text."
+)
+
+ASPECT_SELECTION_SYSTEM = (
+    "You select a complementary set of evidence paragraphs from a scientific paper. "
+    "Identify the distinct information needs in the question, then choose up to the requested number "
+    "of numbered paragraphs that jointly cover those needs. Use only the supplied paragraphs. "
+    "Return strict JSON with exactly two keys: aspects (an array of short strings) and selected "
+    "(an array of unique one-based paragraph numbers). Return no markdown or extra text."
+)
+
+GAP_REVIEW_SYSTEM = (
+    "You review evidence selected for a question about a scientific paper. Decide whether a distinct "
+    "piece of information needed to answer the question is missing. If so, write one short, targeted "
+    "search query for that missing information. Return strict JSON with exactly three keys: missing "
+    "(boolean), query (a string when missing is true, otherwise null), and reason (a short string). "
+    "Do not answer the question and return no markdown or extra text."
 )
 
 
@@ -19,3 +38,15 @@ def answer_prompt(question: str, paragraphs: list[str]) -> str:
 
 def decompose_prompt(question: str) -> str:
     return f"Question: {question}"
+
+
+def aspect_selection_prompt(question: str, paragraphs: list[str], k: int) -> str:
+    context = "\n\n".join(f"[{i}] {text}" for i, text in enumerate(paragraphs, 1))
+    return (f"Question: {question}\n\nCandidate paragraphs:\n\n{context}\n\n"
+            f"Select at most {k} paragraphs. Every selected number must be between 1 and "
+            f"{len(paragraphs)}.")
+
+
+def gap_review_prompt(question: str, paragraphs: list[str]) -> str:
+    context = "\n\n".join(f"[{i}] {text}" for i, text in enumerate(paragraphs, 1))
+    return f"Question: {question}\n\nSelected evidence:\n\n{context}"

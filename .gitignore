@@ -22,3 +22,13 @@ runs/oracle_*
 runs/random_*
 results/oracle_*
 results/random_*
+
+# Temporary API smoke-test outputs (full experiment artifacts are tracked)
+runs/aspect_pilot_val_n3.jsonl
+runs/gap_fill_val_first3.jsonl
+results/aspect_pilot_val_n3.json
+results/answers_gap_fill_val_first3*
+results/gap_fill_feedback_val_first3.jsonl
+results/gap_fill_val_first3_metadata.json
+
+*HANDOFF*.md

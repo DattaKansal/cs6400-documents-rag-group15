@@ -13,6 +13,13 @@ make sanity    # oracle + random runs on val, evaluated
 make baselines # run BM25 and Dense on val (k=50) & evaluate
 make hybrid    # fuse saved BM25/Dense runs with RRF & evaluate
 make rerank    # rerank with BGE (downloads weights once) & evaluate
+make tune-mmr  # sweep MMR lambda/normalization on tune inputs
+make mmr       # diversify the full BGE candidate union & evaluate
+make mmr-analysis # count and inspect gold paragraphs displaced by MMR
+make aspect-pilot # fixed 30-question LLM pilot (Batch API; requires project key)
+make gap-fill  # one cached gap review + bounded targeted retrieval per question
+make answers   # generate cited answers from the gap-filled evidence
+make answer-eval # official QASPER token F1 overall and by answer type
 make bootstrap # compare retrieval runs with paired bootstrap tests
 make tables    # generate LaTeX tables and Recall@k plots
 ```

@@ -1,0 +1,36 @@
+{
+  "system": "gap_fill",
+  "split": "val",
+  "n_questions": 923,
+  "questions_with_gap": 446,
+  "gap_review_retries": 30,
+  "new_candidates": 471,
+  "review_k": 5,
+  "followup_depth": 10,
+  "followup_bm25": {
+    "k1": 0.8,
+    "b": 0.4
+  },
+  "lambda": 1.0,
+  "ranking_limit": 50,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 923,
+    "misses": 30,
+    "cost_usd": 0.005505499999999999
+  },
+  "reranker": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "mps",
+    "precision": "float32",
+    "max_length": 512,
+    "score_type": "raw_logit",
+    "truncation": "longest_first",
+    "schema": 1
+  },
+  "rerank_cache": {
+    "hits": 0,
+    "misses": 470
+  }
+}

@@ -9,7 +9,8 @@ from statistics import mean
 
 from src.io_utils import read_jsonl
 from src.llm.client import DEFAULT_MODEL, PRICES, cost_usd
-from src.llm.prompts import ANSWER_SYSTEM, DECOMPOSE_SYSTEM, answer_prompt, decompose_prompt
+from src.llm.prompts import (ANSWER_SYSTEM, DECOMPOSE_SYSTEM, GAP_REVIEW_SYSTEM, answer_prompt,
+                             decompose_prompt, gap_review_prompt)
 from src.paths import DATA_SAMPLE, RESULTS
 
 K = 5
@@ -31,6 +32,7 @@ def sample_prompts():
         yield {
             "answer": (ANSWER_SYSTEM, answer_prompt(q["question"], paragraphs)),
             "decompose": (DECOMPOSE_SYSTEM, decompose_prompt(q["question"])),
+            "gap": (GAP_REVIEW_SYSTEM, gap_review_prompt(q["question"], paragraphs)),
             "judge": ("", f"Aspect: {q['question']}\n\nParagraph: {paragraphs[0]}\n\nDoes the paragraph cover the aspect? yes/no"),
         }
 
@@ -53,11 +55,12 @@ def main():
     ap.add_argument("--api", action="store_true", help="count tokens with the API (free; needs a key)")
     ap.add_argument("--answer-out", type=int, default=150, help="assumed output tokens per answer")
     ap.add_argument("--decompose-out", type=int, default=100)
+    ap.add_argument("--gap-out", type=int, default=100)
     ap.add_argument("--judge-out", type=int, default=20)
     args = ap.parse_args()
 
     count = counter(args.api)
-    sizes = {"answer": [], "decompose": [], "judge": []}
+    sizes = {"answer": [], "decompose": [], "gap": [], "judge": []}
     for prompts in sample_prompts():
         for kind, (system, user) in prompts.items():
             sizes[kind].append(count(system, user))
@@ -66,7 +69,7 @@ def main():
     workloads = [  # (name, kind, calls, output tokens)
         ("answer generation", "answer", N_QUESTIONS * N_CONFIGS, args.answer_out),
         ("question decomposition", "decompose", N_QUESTIONS, args.decompose_out),
-        ("gap filling (stretch)", "answer", N_QUESTIONS * 2, args.answer_out),
+        ("gap review (one bounded step)", "gap", N_QUESTIONS, args.gap_out),
         ("aspect-coverage judge check", "judge", 3000, args.judge_out),
     ]
     rows = []
