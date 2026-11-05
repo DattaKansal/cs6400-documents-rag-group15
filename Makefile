@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup data test sanity cost llm-usage
+.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements
 
 setup:
 	python3 -m venv .venv
@@ -23,3 +23,19 @@ cost:
 
 llm-usage:
 	$(PY) -m scripts.llm_usage
+
+tune-bm25:
+	$(PY) -m scripts.tune_bm25
+
+bm25:
+	$(PY) -m scripts.run_retrieval --system bm25 --split val
+	$(PY) -m scripts.evaluate --run runs/bm25_val.jsonl --split val
+
+dense:
+	$(PY) -m scripts.run_retrieval --system dense --split val
+	$(PY) -m scripts.evaluate --run runs/dense_val.jsonl --split val
+
+baselines: bm25 dense
+
+disagreements:
+	$(PY) -m scripts.analyze_disagreements

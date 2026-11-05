@@ -10,6 +10,7 @@ make setup     # .venv + pinned deps (Python 3.11+, developed on 3.12)
 make data      # download QASPER v0.3, build chunks/questions, print stats
 make test      # unit tests (run without `make data`, using data/sample/)
 make sanity    # oracle + random runs on val, evaluated
+make baselines # run BM25 and Dense on val (k=50) & evaluate
 ```
 
 ## Layout
