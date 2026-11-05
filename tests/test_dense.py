@@ -37,7 +37,17 @@ def test_faiss_inner_product_ranking():
     assert np.isclose(scores[0][2], 0.0, atol=1e-4)
 
 
-def test_dense_retriever_on_sample(tmp_path):
+def test_dense_retriever_on_sample(tmp_path, monkeypatch):
+    # Exercise batching, FAISS, persistence and the run contract offline.
+    # Model quality is measured by the full validation experiment.
+    import hashlib
+
+    class FakeEncoder:
+        def encode(self, texts, **kwargs):
+            vectors = np.array([list(hashlib.sha256(t.encode()).digest()) for t in texts], dtype=np.float32)
+            return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+    monkeypatch.setattr("src.retrieval.dense.load_sentence_transformer", lambda *args: FakeEncoder())
     sample_c = list(read_jsonl(DATA_SAMPLE / "qasper_val_sample_chunks.jsonl"))
     sample_q = list(read_jsonl(DATA_SAMPLE / "qasper_val_sample_questions.jsonl"))
 

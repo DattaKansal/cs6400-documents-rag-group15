@@ -11,6 +11,10 @@ make data      # download QASPER v0.3, build chunks/questions, print stats
 make test      # unit tests (run without `make data`, using data/sample/)
 make sanity    # oracle + random runs on val, evaluated
 make baselines # run BM25 and Dense on val (k=50) & evaluate
+make hybrid    # fuse saved BM25/Dense runs with RRF & evaluate
+make rerank    # rerank with BGE (downloads weights once) & evaluate
+make bootstrap # compare retrieval runs with paired bootstrap tests
+make tables    # generate LaTeX tables and Recall@k plots
 ```
 
 ## Layout
