@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements
+.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report
 
 setup:
 	python3 -m venv .venv
@@ -39,3 +39,26 @@ baselines: bm25 dense
 
 disagreements:
 	$(PY) -m scripts.analyze_disagreements
+
+# Reuse the committed baseline runs; make baselines to regenerate them.
+hybrid:
+	$(PY) -m scripts.run_hybrid --split val
+	$(PY) -m scripts.evaluate --run runs/hybrid_val.jsonl --split val
+
+rerank:
+	$(PY) -m scripts.run_rerank --split val
+	$(PY) -m scripts.evaluate --run runs/rerank_val.jsonl --split val
+
+bootstrap:
+	$(PY) -m scripts.bootstrap --split val
+	$(PY) -m scripts.bootstrap --split val --unit paper
+
+tables:
+	$(PY) -m scripts.make_tables --split val
+
+# Keep dependencies sequential even when make is invoked with -j.
+retrieval-report:
+	$(MAKE) hybrid
+	$(MAKE) rerank
+	$(MAKE) bootstrap
+	$(MAKE) tables
