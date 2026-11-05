@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report
+.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report tune-mmr mmr mmr-analysis aspect-pilot gap-fill answers answer-eval
 
 setup:
 	python3 -m venv .venv
@@ -62,3 +62,28 @@ retrieval-report:
 	$(MAKE) rerank
 	$(MAKE) bootstrap
 	$(MAKE) tables
+
+# First create tune retrieval/reranker inputs as documented in the Stage 4 handoff.
+tune-mmr:
+	$(PY) -m scripts.tune_mmr
+
+mmr:
+	$(PY) -m scripts.run_mmr --split val
+	$(PY) -m scripts.evaluate --run runs/mmr_val.jsonl --split val
+
+mmr-analysis:
+	$(PY) -m scripts.analyze_mmr_drops --split val
+
+aspect-pilot:
+	$(PY) -m scripts.run_aspect_pilot
+
+# Post-milestone LLM pipeline. Both stages use the Batch API and exact-request cache.
+gap-fill:
+	$(PY) -m scripts.run_gap_fill --split val
+	$(PY) -m scripts.evaluate --run runs/gap_fill_val.jsonl --split val
+
+answers:
+	$(PY) -m scripts.generate_answers --split val
+
+answer-eval:
+	$(PY) -m scripts.evaluate_answers --split val --predictions results/answers_gap_fill_val.jsonl

@@ -1,0 +1,16 @@
+{
+  "system": "mmr",
+  "split": "val",
+  "n_questions": 923,
+  "lambda": 1.0,
+  "normalization": "minmax",
+  "redundancy": "max clipped-at-zero MiniLM cosine to selected set",
+  "ranking_limit": 50,
+  "score_source": "runs/rerank_scores_val.jsonl",
+  "embedding_source": "indexes/dense_val.npz",
+  "source_sha256": {
+    "rerank_scores_val.jsonl": "b251c216a23ae2c08c7fff4feaa572249b4ad72d8bb106087452882a1ff2edde",
+    "dense_val.npz": "27ab88177c3b6498cc01facc3a699686278d6848d1f4dee7c598623354451b8b"
+  },
+  "elapsed_seconds": 1.2508234999986598
+}

@@ -1,0 +1,711 @@
+{
+  "status": "complete",
+  "design": {
+    "n": 30,
+    "seed": 6400,
+    "population": "multi-evidence validation questions",
+    "candidate_k": 10,
+    "final_k": 5,
+    "mode": "batch"
+  },
+  "baseline": {
+    "complete_recall@1": 0.0,
+    "recall@1": 0.14305555555555557,
+    "precision@1": 0.4,
+    "hit@1": 0.4,
+    "complete_recall@3": 0.03333333333333333,
+    "recall@3": 0.2427777777777778,
+    "precision@3": 0.24444444444444444,
+    "hit@3": 0.5666666666666667,
+    "complete_recall@5": 0.13333333333333333,
+    "recall@5": 0.35444444444444445,
+    "precision@5": 0.21333333333333335,
+    "hit@5": 0.6666666666666666,
+    "complete_recall@10": 0.13333333333333333,
+    "recall@10": 0.35444444444444445,
+    "precision@10": 0.10666666666666667,
+    "hit@10": 0.6666666666666666,
+    "mrr": 0.49
+  },
+  "aspect": {
+    "complete_recall@1": 0.0,
+    "recall@1": 0.15416666666666667,
+    "precision@1": 0.4,
+    "hit@1": 0.4,
+    "complete_recall@3": 0.2,
+    "recall@3": 0.41888888888888887,
+    "precision@3": 0.4,
+    "hit@3": 0.7333333333333333,
+    "complete_recall@5": 0.23333333333333334,
+    "recall@5": 0.4805555555555555,
+    "precision@5": 0.2866666666666667,
+    "hit@5": 0.8,
+    "complete_recall@10": 0.23333333333333334,
+    "recall@10": 0.4805555555555555,
+    "precision@10": 0.14333333333333334,
+    "hit@10": 0.8,
+    "mrr": 0.55
+  },
+  "llm_stats": {
+    "hits": 3,
+    "misses": 27,
+    "cost_usd": 0.0037178000000000003
+  },
+  "questions": [
+    {
+      "question_id": "ee417fea65f9b1029455797671da0840c8c1abbe",
+      "aspects": [
+        "use of off-the-shelf or pre-trained NLP models in the assistant",
+        "which NLP components (NLU, dialogue management, NLG) were built or re-implemented",
+        "use of pre-trained models such as BERT via transfer learning"
+      ],
+      "selected": [
+        5,
+        2,
+        1,
+        3,
+        8
+      ],
+      "selected_chunk_ids": [
+        "2001.02284::9::1",
+        "2001.02284::0::1",
+        "2001.02284::11::2",
+        "2001.02284::11::4",
+        "2001.02284::11::6"
+      ]
+    },
+    {
+      "question_id": "286078813136943dfafb5155ee15d2429e7601d9",
+      "aspects": [
+        "quantitative predictive performance of LiLi versus baselines",
+        "comparison against Sep, F-th, and blind guessing baselines",
+        "statistical significance of improvements",
+        "baseline definitions and identity of compared methods"
+      ],
+      "selected": [
+        1,
+        3,
+        2,
+        10,
+        4
+      ],
+      "selected_chunk_ids": [
+        "1802.06024::6::0",
+        "1802.06024::5::6",
+        "1802.06024::6::1",
+        "1802.06024::5::0",
+        "1802.06024::0::8"
+      ]
+    },
+    {
+      "question_id": "37be0d479480211291e068d0d3823ad0c13321d3",
+      "aspects": [
+        "zero-shot performance of multi-BERT on target language RC",
+        "comparison of zero-shot transfer vs. translated training data results",
+        "F1/EM scores on target languages such as Chinese and Korean",
+        "factors affecting cross-lingual transfer performance"
+      ],
+      "selected": [
+        2,
+        8,
+        6,
+        5,
+        3
+      ],
+      "selected_chunk_ids": [
+        "1909.09587::0::2",
+        "1909.09587::3::0",
+        "1909.09587::3::1",
+        "1909.09587::5::0",
+        "1909.09587::4::0"
+      ]
+    },
+    {
+      "question_id": "443d2448136364235389039cbead07e80922ec5c",
+      "aspects": [
+        "summarization algorithms experimented with",
+        "comparison setup and performance of Sumy algorithms vs ILP"
+      ],
+      "selected": [
+        1,
+        4,
+        6
+      ],
+      "selected_chunk_ids": [
+        "1712.00991::8::0",
+        "1712.00991::fig::5",
+        "1712.00991::7::1",
+        "1712.00991::9::0",
+        "1712.00991::0::4"
+      ]
+    },
+    {
+      "question_id": "af34051bf3e628c1e2a00b110bb84e5f018b419f",
+      "aspects": [
+        "pre-training baselines (encoder, decoder, encoder-decoder)",
+        "multi-task baselines (one-to-many, many-to-one, many-to-many)",
+        "cascaded baselines (ASR+MT, with re-segmentation)",
+        "baseline implementation details"
+      ],
+      "selected": [
+        1,
+        7,
+        2,
+        6,
+        3
+      ],
+      "selected_chunk_ids": [
+        "1909.07575::13::2",
+        "1909.07575::13::3",
+        "1909.07575::17::0",
+        "1909.07575::13::5",
+        "1909.07575::14::0"
+      ]
+    },
+    {
+      "question_id": "ddf5e1f600b9ce2e8f63213982ef4209bab01fd8",
+      "aspects": [
+        "evaluation datasets used",
+        "Text-SQuAD as source domain dataset",
+        "Spoken-SQuAD as target domain dataset and its statistics",
+        "evaluation metrics and testing setup"
+      ],
+      "selected": [
+        4,
+        7,
+        1,
+        2,
+        9
+      ],
+      "selected_chunk_ids": [
+        "1904.07904::4::1",
+        "1904.07904::4::0",
+        "1904.07904::1::2",
+        "1904.07904::6::0",
+        "1904.07904::6::1"
+      ]
+    },
+    {
+      "question_id": "27275fe9f6a9004639f9ac33c3a5767fea388a98",
+      "aspects": [
+        "hyperparameters explored: dimension size, window size, vocabulary size, training epochs, algorithms (skipgram/CBoW, hierarchical softmax/negative sampling)",
+        "experimental setup and combinations tested per dataset",
+        "table of hyperparameter choices",
+        "network hyperparameters for downstream tasks"
+      ],
+      "selected": [
+        3,
+        2,
+        7,
+        8,
+        6
+      ],
+      "selected_chunk_ids": [
+        "2003.11645::0::1",
+        "2003.11645::2::1",
+        "2003.11645::fig::0",
+        "2003.11645::fig::1",
+        "2003.11645::2::2"
+      ]
+    },
+    {
+      "question_id": "2ddb51b03163d309434ee403fef42d6b9aecc458",
+      "aspects": [
+        "baseline models compared against",
+        "prior systems such as wav2letter and TDNN/CTC approaches",
+        "conventional hybrid and end-to-end ASR baselines",
+        "comparison results on Hub5'00 with other models trained on same data"
+      ],
+      "selected": [
+        1,
+        2,
+        9,
+        7
+      ],
+      "selected_chunk_ids": [
+        "1904.03288::0::1",
+        "1904.03288::0::0",
+        "1904.03288::8::0",
+        "1904.03288::4::1",
+        "1904.03288::1::3"
+      ]
+    },
+    {
+      "question_id": "e2db361ae9ad9dbaa9a85736c5593eb3a471983d",
+      "aspects": [
+        "other sentence embedding methods named",
+        "descriptions of competing methods like InferSent, Universal Sentence Encoder, Skip-Thought",
+        "comparison setup on SentEval and STS tasks"
+      ],
+      "selected": [
+        10,
+        2,
+        9,
+        4,
+        6
+      ],
+      "selected_chunk_ids": [
+        "1908.10084::1::3",
+        "1908.10084::0::4",
+        "1908.10084::9::2",
+        "1908.10084::9::0",
+        "1908.10084::5::0"
+      ]
+    },
+    {
+      "question_id": "2ee715c7c6289669f11a79743a6b2b696073805d",
+      "aspects": [
+        "identity of the baseline model(s) used for comparison",
+        "description of baseline features or approach"
+      ],
+      "selected": [
+        1,
+        3,
+        10,
+        2
+      ],
+      "selected_chunk_ids": [
+        "1703.10344::5::20",
+        "1703.10344::5::19",
+        "1703.10344::5::5",
+        "1703.10344::11::1",
+        "1703.10344::5::29"
+      ]
+    },
+    {
+      "question_id": "277a7e916e65dfefd44d2d05774f95257ac946ae",
+      "aspects": [
+        "baseline NER systems introduced",
+        "evaluation results of baselines",
+        "description of the four baseline models (MTL/BiLSTM-CRF/BERT/CRF)",
+        "evaluation setup of baselines (five-fold cross validation, span-level scores)"
+      ],
+      "selected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "selected_chunk_ids": [
+        "2003.13032::12::0",
+        "2003.13032::6::0",
+        "2003.13032::11::1",
+        "2003.13032::fig::4",
+        "2003.13032::9::1"
+      ]
+    },
+    {
+      "question_id": "d015faf0f8dcf2e15c1690bbbe2bf1e7e0ce3751",
+      "aspects": [
+        "types of offensive language categories (abusive, aggression, bullying, hate speech, toxic, offensive)",
+        "offensive vs not offensive definition and categories such as insults, threats, profanity",
+        "targeted vs untargeted offense",
+        "target categories such as individual, group, other",
+        "profanity, insult, and abuse breakdown in German offensive language"
+      ],
+      "selected": [
+        1,
+        2,
+        4,
+        6,
+        7
+      ],
+      "selected_chunk_ids": [
+        "1902.09666::0::0",
+        "1902.09666::1::0",
+        "1902.09666::3::3",
+        "1902.09666::4::0",
+        "1902.09666::1::8"
+      ]
+    },
+    {
+      "question_id": "c49ee6ac4dc812ff84d255886fd5aff794f53c39",
+      "aspects": [
+        "whether experiments include non-English data",
+        "description of the datasets/domains used in the evaluation",
+        "language of the summarization benchmark and corpora"
+      ],
+      "selected": [
+        5,
+        8,
+        1,
+        3,
+        10
+      ],
+      "selected_chunk_ids": [
+        "1604.00400::2::10",
+        "1604.00400::0::6",
+        "1604.00400::0::2",
+        "1604.00400::11::3",
+        "1604.00400::0::0"
+      ]
+    },
+    {
+      "question_id": "326588b1de9ba0fd049ab37c907e6e5413e14acd",
+      "aspects": [
+        "state-of-the-art baseline methods compared",
+        "statistical machine translation baselines (PBMT-R, Hybrid, SBMT-SARI)",
+        "neural baselines (NMT, Dress, NMF)",
+        "evaluation results versus baselines"
+      ],
+      "selected": [
+        2,
+        3,
+        9,
+        1,
+        10
+      ],
+      "selected_chunk_ids": [
+        "1810.04428::5::7",
+        "1810.04428::5::6",
+        "1810.04428::1::1",
+        "1810.04428::1::2",
+        "1810.04428::6::0"
+      ]
+    },
+    {
+      "question_id": "9ca447c8959a693a3f7bdd0a2c516f4b86f95718",
+      "aspects": [
+        "annotation procedure and process for tweets",
+        "source of tweets and filtering by target clubs",
+        "annotation labels and class scheme (Favor/Against, no Neither)",
+        "handling of target ambiguity during annotation",
+        "resulting dataset size and balance"
+      ],
+      "selected": [
+        1,
+        2,
+        4,
+        9
+      ],
+      "selected_chunk_ids": [
+        "1706.06894::1::3",
+        "1706.06894::1::1",
+        "1706.06894::1::2",
+        "1706.06894::2::0",
+        "1706.06894::0::4"
+      ]
+    },
+    {
+      "question_id": "fabcd71644bb63559d34b38d78f6ef87c256d475",
+      "aspects": [
+        "baseline models compared in closed test setting",
+        "baseline models compared in open test setting",
+        "performance results on PKU, MSR, AS, CITYU datasets versus previous models"
+      ],
+      "selected": [
+        1,
+        2,
+        6,
+        3,
+        10
+      ],
+      "selected_chunk_ids": [
+        "1910.14537::10::0",
+        "1910.14537::fig::9",
+        "1910.14537::fig::8",
+        "1910.14537::10::2",
+        "1910.14537::fig::10"
+      ]
+    },
+    {
+      "question_id": "afb77b11da41cd0edcaa496d3f634d18e48d7168",
+      "aspects": [
+        "new fine-tuning strategies proposed",
+        "different BERT layers / embedding layers used in fine-tuning",
+        "CNN-based fine-tuning strategy",
+        "BERT-based fine-tuning architecture details"
+      ],
+      "selected": [
+        2,
+        3,
+        4,
+        10,
+        1
+      ],
+      "selected_chunk_ids": [
+        "1910.12574::0::5",
+        "1910.12574::9::0",
+        "1910.12574::3::0",
+        "1910.12574::3::1",
+        "1910.12574::0::4"
+      ]
+    },
+    {
+      "question_id": "df6d327e176740da9edcc111a06374c54c8e809c",
+      "aspects": [
+        "previous methods compared on GARD/biomedical question classification",
+        "previous methods compared on TREC question classification",
+        "learned classifier baselines (SVM, CNN, LSTM, BERT) adapted for comparison",
+        "baseline model used for statistical comparison (Li and Roth)"
+      ],
+      "selected": [
+        1,
+        2,
+        4,
+        3,
+        8
+      ],
+      "selected_chunk_ids": [
+        "1908.05441::4::3",
+        "1908.05441::4::0",
+        "1908.05441::3::0",
+        "1908.05441::1::1",
+        "1908.05441::12::8"
+      ]
+    },
+    {
+      "question_id": "ba539cab80d25c3e20f39644415ed48b9e4e4185",
+      "aspects": [
+        "definition of backoff strategies for unknown words",
+        "pass-through, neutral, and background model backoff variants",
+        "effect of backoff choice on word error rate and sensitivity"
+      ],
+      "selected": [
+        1,
+        2,
+        4,
+        9,
+        5
+      ],
+      "selected_chunk_ids": [
+        "1905.11268::0::5",
+        "1905.11268::7::3",
+        "1905.11268::8::10",
+        "1905.11268::9::1",
+        "1905.11268::8::9"
+      ]
+    },
+    {
+      "question_id": "82595ca5d11e541ed0c3353b41e8698af40a479b",
+      "aspects": [
+        "organic way to show political affiliation via profile (party name mentions)",
+        "inorganic way via campaign keywords (e.g., Chowkidar movement)",
+        "behavior contagion from opinion leaders",
+        "examples of the #MainBhiChowkidar campaign"
+      ],
+      "selected": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "selected_chunk_ids": [
+        "1909.10012::8::0",
+        "1909.10012::17::2",
+        "1909.10012::2::3",
+        "1909.10012::11::0",
+        "1909.10012::0::2"
+      ]
+    },
+    {
+      "question_id": "1bb7eb5c3d029d95d1abf9f2892c1ec7b6eef306",
+      "aspects": [
+        "character error rate (CER) value of the system",
+        "evaluation results reported in tables",
+        "test sets used for CER evaluation"
+      ],
+      "selected": [
+        3,
+        4,
+        6,
+        5,
+        1
+      ],
+      "selected_chunk_ids": [
+        "1703.07090::fig::2",
+        "1703.07090::fig::4",
+        "1703.07090::10::0",
+        "1703.07090::11::1",
+        "1703.07090::9::1"
+      ]
+    },
+    {
+      "question_id": "e431661f17347607c3d3d9764928385a8f3d9650",
+      "aspects": [
+        "amount of improvement of best model over baselines",
+        "magnitude of gains from multitask learning and added features",
+        "reported numerical results and state-of-the-art comparison"
+      ],
+      "selected": [
+        1,
+        6,
+        4,
+        10
+      ],
+      "selected_chunk_ids": [
+        "1707.03569::2::11",
+        "1707.03569::2::10",
+        "1707.03569::2::12",
+        "1707.03569::2::13",
+        "1707.03569::3::0"
+      ]
+    },
+    {
+      "question_id": "b0a18628289146472aa42f992d0db85c200ec64b",
+      "aspects": [
+        "metric definition and rationale (macro-averaged F-score)",
+        "reported F1 scores and ranking on test set",
+        "class-wise precision and recall reporting",
+        "F1 on development set used for evaluation"
+      ],
+      "selected": [
+        1,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selected_chunk_ids": [
+        "2003.11563::3::1",
+        "2003.11563::13::0",
+        "2003.11563::fig::3",
+        "2003.11563::10::4",
+        "2003.11563::8::2"
+      ]
+    },
+    {
+      "question_id": "fc77d70c305fa80447b191248aba93da63ac3704",
+      "aspects": [
+        "names of datasets used",
+        "dataset sizes and characteristics",
+        "pre-training dataset"
+      ],
+      "selected": [
+        1,
+        4
+      ],
+      "selected_chunk_ids": [
+        "1909.09534::1::1",
+        "1909.09534::1::2",
+        "1909.09534::0::0",
+        "1909.09534::3::0",
+        "1909.09534::1::0"
+      ]
+    },
+    {
+      "question_id": "07b70b2b799b9efa630e8737df8b1dd1284f032c",
+      "aspects": [
+        "size of the Wikipedia dataset used",
+        "number of articles per quality class",
+        "size of the arXiv dataset and its subsets"
+      ],
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "selected_chunk_ids": [
+        "1901.01010::7::1",
+        "1901.01010::7::0",
+        "1901.01010::7::3",
+        "1901.01010::8::1",
+        "1901.01010::10::2"
+      ]
+    },
+    {
+      "question_id": "a2015f02dfb376bf9b218d1c897018f4e70424d7",
+      "aspects": [
+        "size of the COVID-19 literature collection",
+        "number of articles and sentences in the dataset used",
+        "dataset description (CORD-19)"
+      ],
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "selected_chunk_ids": [
+        "2004.01862::2::0",
+        "2004.01862::1::0",
+        "2004.01862::0::1",
+        "2004.01862::3::1",
+        "2004.01862::0::0"
+      ]
+    },
+    {
+      "question_id": "19cf7884c0c509c189b1e74fe92c149ff59e444b",
+      "aspects": [
+        "definition of pseudo-perplexity",
+        "formula basis from approximated joint probability",
+        "comparison to standard perplexity definition"
+      ],
+      "selected": [
+        1,
+        5,
+        4
+      ],
+      "selected_chunk_ids": [
+        "2003.11562::1::4",
+        "2003.11562::1::1",
+        "2003.11562::5::0",
+        "2003.11562::3::3",
+        "2003.11562::6::0"
+      ]
+    },
+    {
+      "question_id": "1142784dc4e0e4c0b4eca1feaf1c10dc46dd5891",
+      "aspects": [
+        "number of speaker role categories defined by authors",
+        "definition of speaker role categories (Anchors and Punctual speakers)"
+      ],
+      "selected": [
+        1,
+        3
+      ],
+      "selected_chunk_ids": [
+        "1908.08717::5::1",
+        "1908.08717::5::4",
+        "1908.08717::7::0",
+        "1908.08717::2::3",
+        "1908.08717::3::0"
+      ]
+    },
+    {
+      "question_id": "d2a0142150cc3788475572f82458ef88087bd7ac",
+      "aspects": [
+        "names of the three discriminative models",
+        "model architecture details (MN, RCNN, LF, GRU/LSTM encoders)",
+        "ensembling of the three models"
+      ],
+      "selected": [
+        1,
+        2,
+        4,
+        10
+      ],
+      "selected_chunk_ids": [
+        "2001.05865::7::0",
+        "2001.05865::5::0",
+        "2001.05865::1::2",
+        "2001.05865::fig::0",
+        "2001.05865::1::1"
+      ]
+    },
+    {
+      "question_id": "2858620e0498db2f2224bfbed5263432f0570832",
+      "aspects": [
+        "ablation study of MPAD components",
+        "which component has the smallest performance impact",
+        "effect of removing renormalization (sum vs mean)",
+        "effect of removing master node",
+        "effect of neighbors-only update (no root node)"
+      ],
+      "selected": [
+        3,
+        4,
+        7,
+        1
+      ],
+      "selected_chunk_ids": [
+        "1908.06267::10::4",
+        "1908.06267::10::3",
+        "1908.06267::10::5",
+        "1908.06267::10::0",
+        "1908.06267::8::2"
+      ]
+    }
+  ]
+}
