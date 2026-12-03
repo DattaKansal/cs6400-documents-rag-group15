@@ -11,7 +11,7 @@ SEED = 6400
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="val", choices=["train", "tune", "val"])
+    ap.add_argument("--split", default="val", choices=["train", "tune", "val", "test"])
     args = ap.parse_args()
 
     chunks = load_chunks_by_paper(args.split)

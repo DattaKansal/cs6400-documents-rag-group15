@@ -10,7 +10,7 @@ from src.retrieval.base import load_questions
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", default="val", choices=["val", "tune", "train"])
+    parser.add_argument("--split", default="val", choices=["val", "tune", "train", "test"])
     parser.add_argument("--results-dir", type=Path, default=RESULTS)
     parser.add_argument("--resamples", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=6400)

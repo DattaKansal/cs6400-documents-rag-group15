@@ -13,7 +13,7 @@ from src.retrieval.hybrid import CANDIDATE_DEPTH, RRF_K, fuse_runs, load_ranking
 
 
 def add_candidate_arguments(parser: argparse.ArgumentParser):
-    parser.add_argument("--split", default="val", choices=["val", "tune", "train"])
+    parser.add_argument("--split", default="val", choices=["val", "tune", "train", "test"])
     parser.add_argument("--bm25-run", type=Path, help="defaults to runs/bm25_<split>.jsonl")
     parser.add_argument("--dense-run", type=Path, help="defaults to runs/dense_<split>.jsonl")
     parser.add_argument("--candidate-depth", type=int, default=CANDIDATE_DEPTH)

@@ -1,4 +1,4 @@
-"""Build processed chunks/questions for train, val and tune, a 20-question sample, and data stats."""
+"""Build processed chunks/questions for train, val, test and tune, a 20-question sample, and data stats."""
 import json
 import random
 
@@ -13,7 +13,7 @@ SEED = 6400
 
 def main():
     all_stats = {}
-    for split in ("train", "val"):
+    for split in ("train", "val", "test"):
         chunks, questions, stats = build_split(split)
         write_jsonl(chunks_path(split), chunks)
         write_jsonl(questions_path(split), questions)
@@ -27,7 +27,7 @@ def main():
                 "questions_multi": sum(q["is_multi"] for q in tune),
                 "seed": SEED,
             }
-        else:
+        elif split == "val":
             sample = random.Random(SEED).sample(questions, SAMPLE_SIZE)
             papers = {q["paper_id"] for q in sample}
             write_jsonl(DATA_SAMPLE / "qasper_val_sample_questions.jsonl", sample)

@@ -11,7 +11,7 @@ INDEXES = ROOT / "indexes"
 CACHE = ROOT / "cache"
 
 # tune = 300-question train sample; it uses train's chunks.
-CHUNK_SPLIT = {"train": "train", "tune": "train", "val": "val"}
+CHUNK_SPLIT = {"train": "train", "tune": "train", "val": "val", "test": "test"}
 
 
 def chunks_path(split: str) -> Path:

@@ -107,7 +107,7 @@ def make_plots(results: dict[str, dict], out_dir: Path, split: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", default="val", choices=["val", "tune", "train"])
+    parser.add_argument("--split", default="val", choices=["val", "tune", "train", "test"])
     parser.add_argument("--results-dir", type=Path, default=RESULTS)
     parser.add_argument("--systems", nargs="+", choices=list(LABELS), default=list(LABELS))
     parser.add_argument("--out-dir", type=Path)

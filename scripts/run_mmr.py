@@ -41,7 +41,7 @@ def display_path(path: Path) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["train", "tune", "val"], default="val")
+    parser.add_argument("--split", choices=["train", "tune", "val", "test"], default="val")
     parser.add_argument("--scores", type=Path)
     parser.add_argument("--embeddings", type=Path)
     parser.add_argument("--lambda", dest="lambda_", type=float, default=DEFAULT_LAMBDA)
