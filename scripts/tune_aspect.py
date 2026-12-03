@@ -11,7 +11,8 @@ from src.paths import RESULTS, RUNS
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--depths", default="5,10,20")
+    parser.add_argument("--depths", default="10,20",
+                        help="depth 5 would return the reranker's top 5 unchanged")
     parser.add_argument("-k", type=int, default=5)
     parser.add_argument("--sync", action="store_true")
     parser.add_argument("--offline", action="store_true")
@@ -46,7 +47,7 @@ def main():
                 metrics["overall"]["complete_recall@5"], -row["candidate_k"])
 
     best = max(rows, key=rank)
-    summary = {"split": "tune", "n_questions": 300,
+    summary = {"split": "tune", "n_questions": rows[0]["n_questions"],
                "selection_objective": ["multi complete_recall@5", "overall complete_recall@5",
                                        "smaller candidate depth"],
                "best_candidate_k": best["candidate_k"],
