@@ -1,0 +1,18 @@
+{
+  "system": "aspect",
+  "split": "tune",
+  "design": {
+    "candidate_k": 10,
+    "final_k": 5,
+    "source_run": "/Users/dattakansal/Datta/Georgia_Tech/Fall 2026/CS 6400/project/runs/rerank_tune.jsonl",
+    "mode": "batch"
+  },
+  "n_questions": 300,
+  "retry_questions": 0,
+  "fallback_questions": 0,
+  "llm_stats": {
+    "hits": 0,
+    "misses": 300,
+    "cost_usd": 0.041596549999999996
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "system": "aspect",
+  "split": "val",
+  "design": {
+    "candidate_k": 20,
+    "final_k": 5,
+    "source_run": "/Users/dattakansal/Datta/Georgia_Tech/Fall 2026/CS 6400/project/runs/rerank_val.jsonl",
+    "mode": "batch"
+  },
+  "n_questions": 923,
+  "retry_questions": 1,
+  "fallback_questions": 1,
+  "llm_stats": {
+    "hits": 0,
+    "misses": 924,
+    "cost_usd": 0.20603865000000005
+  }
+}
