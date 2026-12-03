@@ -29,4 +29,5 @@ def test_llm_section_averages_tokens_per_call(tmp_path):
 
 
 def test_llm_section_handles_missing_cache(tmp_path):
-    assert llm_section(tmp_path / "missing.sqlite") == {"by_tag": [], "total_calls": 0, "total_cost_usd": 0}
+    section = llm_section(tmp_path / "missing.sqlite")
+    assert section["by_tag"] == [] and section["total_calls"] == 0 and section["total_cost_usd"] == 0

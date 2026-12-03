@@ -41,8 +41,8 @@ def llm_section(cache_path) -> dict:
     for r in rows:
         r["avg_input_tokens"] = r["input_tokens"] / r["calls"]
         r["avg_output_tokens"] = r["output_tokens"] / r["calls"]
-    return {"by_tag": rows, "total_calls": sum(r["calls"] for r in rows),
-            "total_cost_usd": sum(r["cost_usd"] for r in rows)}
+    return {"scope": "entire response cache (all splits)", "by_tag": rows,
+            "total_calls": sum(r["calls"] for r in rows), "total_cost_usd": sum(r["cost_usd"] for r in rows)}
 
 
 def main():

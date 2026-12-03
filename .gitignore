@@ -32,3 +32,5 @@ results/gap_fill_feedback_val_first3.jsonl
 results/gap_fill_val_first3_metadata.json
 
 *HANDOFF*.md
+
+logs/
