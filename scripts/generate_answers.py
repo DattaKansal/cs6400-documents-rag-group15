@@ -16,7 +16,7 @@ from src.paths import RESULTS, RUNS, chunks_path, questions_path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["val", "tune", "train"], default="val")
+    parser.add_argument("--split", choices=["val", "tune", "train", "test"], default="val")
     parser.add_argument("--run", type=Path, help="defaults to runs/gap_fill_<split>.jsonl")
     parser.add_argument("-k", type=int, default=5, help="evidence paragraphs supplied to the LLM")
     parser.add_argument("--limit", type=int)
@@ -41,8 +41,7 @@ def main():
             raise ValueError(f"{run_path} is missing {q['question_id']}")
         ids = ranking[q["question_id"]][:args.k]
         evidence.append(ids)
-        requests.append({"messages": answer_prompt(q["question"], [chunks[cid]["text"] for cid in ids],
-                                                   q.get("answer_type")),
+        requests.append({"messages": answer_prompt(q["question"], [chunks[cid]["text"] for cid in ids]),
                          "system": ANSWER_SYSTEM, "max_tokens": 1024})
     llm = LLMClient(offline=args.offline)
     built_requests = [llm.build_request(**request) for request in requests]
@@ -61,10 +60,9 @@ def main():
     responses = llm_responses(llm, requests, args.sync, "answer-generation")
     parsed_answers: list[dict | None] = []
     retry_indices = []
-    for index, (q, ids, response) in enumerate(zip(questions, evidence, responses, strict=True)):
+    for index, (ids, response) in enumerate(zip(evidence, responses, strict=True)):
         try:
-            parsed_answers.append(parse_cited_answer(response_text(response), len(ids),
-                                                     answer_type=q.get("answer_type")))
+            parsed_answers.append(parse_cited_answer(response_text(response), len(ids)))
         except ValueError:
             parsed_answers.append(None)
             retry_indices.append(index)
@@ -75,8 +73,7 @@ def main():
         for index, response in zip(retry_indices, retry_responses, strict=True):
             try:
                 parsed_answers[index] = parse_cited_answer(
-                    response_text(response), len(evidence[index]), repair_inline=True,
-                    answer_type=questions[index].get("answer_type")
+                    response_text(response), len(evidence[index]), repair_inline=True
                 )
             except ValueError:
                 second_retry_indices.append(index)
@@ -93,14 +90,12 @@ def main():
             ):
                 try:
                     parsed_answers[index] = parse_cited_answer(
-                        response_text(response), len(evidence[index]), repair_inline=True,
-                        answer_type=questions[index].get("answer_type")
+                        response_text(response), len(evidence[index]), repair_inline=True
                     )
                 except ValueError:
                     fallback_indices.append(index)
                     parsed_answers[index] = recover_cited_answer_text(
-                        response_text(response), len(evidence[index]),
-                        answer_type=questions[index].get("answer_type")
+                        response_text(response), len(evidence[index])
                     )
         else:
             fallback_indices = []
