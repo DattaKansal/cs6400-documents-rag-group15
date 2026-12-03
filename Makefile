@@ -1,6 +1,8 @@
 PY ?= .venv/bin/python
+SPLIT ?= val
+ANSWER_SYSTEMS ?= rerank mmr gap_fill bm25 dense hybrid aspect
 
-.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report tune-mmr mmr mmr-analysis aspect-pilot tune-aspect aspect gap-fill answers answers-all answer-eval answer-eval-all
+.PHONY: setup data test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report tune-mmr mmr mmr-analysis aspect-pilot tune-aspect aspect gap-fill answers answers-all answer-eval answer-eval-all retrieval-runs official-check efficiency
 
 setup:
 	python3 -m venv .venv
@@ -28,12 +30,12 @@ tune-bm25:
 	$(PY) -m scripts.tune_bm25
 
 bm25:
-	$(PY) -m scripts.run_retrieval --system bm25 --split val
-	$(PY) -m scripts.evaluate --run runs/bm25_val.jsonl --split val
+	$(PY) -m scripts.run_retrieval --system bm25 --split $(SPLIT)
+	$(PY) -m scripts.evaluate --run runs/bm25_$(SPLIT).jsonl --split $(SPLIT)
 
 dense:
-	$(PY) -m scripts.run_retrieval --system dense --split val
-	$(PY) -m scripts.evaluate --run runs/dense_val.jsonl --split val
+	$(PY) -m scripts.run_retrieval --system dense --split $(SPLIT)
+	$(PY) -m scripts.evaluate --run runs/dense_$(SPLIT).jsonl --split $(SPLIT)
 
 baselines: bm25 dense
 
@@ -42,12 +44,12 @@ disagreements:
 
 # Reuse the committed baseline runs; make baselines to regenerate them.
 hybrid:
-	$(PY) -m scripts.run_hybrid --split val
-	$(PY) -m scripts.evaluate --run runs/hybrid_val.jsonl --split val
+	$(PY) -m scripts.run_hybrid --split $(SPLIT)
+	$(PY) -m scripts.evaluate --run runs/hybrid_$(SPLIT).jsonl --split $(SPLIT)
 
 rerank:
-	$(PY) -m scripts.run_rerank --split val
-	$(PY) -m scripts.evaluate --run runs/rerank_val.jsonl --split val
+	$(PY) -m scripts.run_rerank --split $(SPLIT)
+	$(PY) -m scripts.evaluate --run runs/rerank_$(SPLIT).jsonl --split $(SPLIT)
 
 bootstrap:
 	$(PY) -m scripts.bootstrap --split val
@@ -55,6 +57,13 @@ bootstrap:
 
 tables:
 	$(PY) -m scripts.make_tables --split val
+
+# No-API systems for one split, e.g. make retrieval-runs SPLIT=test
+retrieval-runs:
+	$(MAKE) bm25 dense hybrid rerank mmr
+
+efficiency:
+	$(PY) -m scripts.measure_efficiency --split $(SPLIT)
 
 # Keep dependencies sequential even when make is invoked with -j.
 retrieval-report:
@@ -68,8 +77,8 @@ tune-mmr:
 	$(PY) -m scripts.tune_mmr
 
 mmr:
-	$(PY) -m scripts.run_mmr --split val
-	$(PY) -m scripts.evaluate --run runs/mmr_val.jsonl --split val
+	$(PY) -m scripts.run_mmr --split $(SPLIT)
+	$(PY) -m scripts.evaluate --run runs/mmr_$(SPLIT).jsonl --split $(SPLIT)
 
 mmr-analysis:
 	$(PY) -m scripts.analyze_mmr_drops --split val
@@ -83,7 +92,7 @@ tune-aspect:
 	$(PY) -m scripts.tune_aspect $(ASPECT_ARGS)
 
 aspect:
-	$(PY) -m scripts.run_aspect_selection --split val $(ASPECT_ARGS)
+	$(PY) -m scripts.run_aspect_selection --split $(SPLIT) $(ASPECT_ARGS)
 
 # Post-milestone LLM pipeline. Both stages use the Batch API and exact-request cache.
 gap-fill:
@@ -93,17 +102,19 @@ gap-fill:
 answers:
 	$(PY) -m scripts.generate_answers --split val
 
+# Rerank first: mmr then hits the cache entirely and gap_fill differs on 12 questions.
+# Dry-run one system: make answers-all ANSWER_SYSTEMS=rerank ANSWERS_ARGS=--dry-run
 answers-all:
-	$(PY) -m scripts.generate_answers --split val --run runs/aspect_val.jsonl --out results/answers_aspect_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/bm25_val.jsonl --out results/answers_bm25_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/dense_val.jsonl --out results/answers_dense_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/hybrid_val.jsonl --out results/answers_hybrid_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/rerank_val.jsonl --out results/answers_rerank_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/mmr_val.jsonl --out results/answers_mmr_val.jsonl $(ANSWERS_ARGS)
-	$(PY) -m scripts.generate_answers --split val --run runs/gap_fill_val.jsonl --out results/answers_gap_fill_val.jsonl $(ANSWERS_ARGS)
+	for s in $(ANSWER_SYSTEMS); do \
+		$(PY) -m scripts.generate_answers --split $(SPLIT) --run runs/$${s}_$(SPLIT).jsonl \
+			--out results/answers_v2_$${s}_$(SPLIT).jsonl $(ANSWERS_ARGS) || exit 1; \
+	done
 
 answer-eval-all:
-	$(PY) -m scripts.evaluate_answers --split val --predictions results/answers_bm25_val.jsonl results/answers_dense_val.jsonl results/answers_hybrid_val.jsonl results/answers_rerank_val.jsonl results/answers_mmr_val.jsonl results/answers_gap_fill_val.jsonl results/answers_aspect_val.jsonl
+	$(PY) -m scripts.evaluate_answers --split $(SPLIT) --predictions $(foreach s,$(ANSWER_SYSTEMS),results/answers_v2_$(s)_$(SPLIT).jsonl)
+
+official-check:
+	$(PY) -m scripts.check_official_f1 --split $(SPLIT) --predictions results/answers_v2_rerank_$(SPLIT).jsonl
 
 answer-eval:
 	$(PY) -m scripts.evaluate_answers --split val --predictions results/answers_gap_fill_val.jsonl
