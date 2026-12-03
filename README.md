@@ -1,6 +1,6 @@
 # CS 6400 Group 15: Evidence-Set Selection for RAG
 
-Retrieval over QASPER (and MuSiQue later) that selects a *set* of paragraphs covering a question, compared against sparse (BM25) and dense (MiniLM + FAISS) baselines.
+Retrieval over QASPER that selects a *set* of paragraphs covering a question, compared against sparse (BM25) and dense (MiniLM + FAISS) baselines. The current checked-in evaluation artifacts cover QASPER dev/validation; MuSiQue was in the plan but is not implemented in this checkout.
 
 Team: Akshar Ravichandran, Ananya Shetty, Anish Lodh, Dattathreya Kansal.
 
@@ -17,9 +17,13 @@ make tune-mmr  # sweep MMR lambda/normalization on tune inputs
 make mmr       # diversify the full BGE candidate union & evaluate
 make mmr-analysis # count and inspect gold paragraphs displaced by MMR
 make aspect-pilot # fixed 30-question LLM pilot (Batch API; requires project key)
+make tune-aspect # tune full aspect-selection candidate depth on train sample
+make aspect      # run selected aspect depth over QASPER validation
 make gap-fill  # one cached gap review + bounded targeted retrieval per question
 make answers   # generate cited answers from the gap-filled evidence
+make answers-all # generate cited answers for all saved retrieval configurations
 make answer-eval # official QASPER token F1 overall and by answer type
+make answer-eval-all # compare answer F1 by type across configurations
 make bootstrap # compare retrieval runs with paired bootstrap tests
 make tables    # generate LaTeX tables and Recall@k plots
 ```
@@ -37,6 +41,27 @@ runs/            run files, one per system and split
 results/         metric JSONs, tables, figures
 ```
 `data/raw`, `data/processed`, `indexes/`, `cache/` and `.env` are gitignored. Scripts rebuild them.
+
+## Report-to-code and evidence map
+
+| Report component | Implementation | Reproducible evidence |
+|---|---|---|
+| QASPER loading, chunking, and evidence mapping | `src/data/qasper.py`; `scripts/download_qasper.py`; `scripts/build_qasper.py` | `results/data_stats.json`; `make data` |
+| Sparse BM25 and parameter tuning | `src/retrieval/bm25.py`; `scripts/tune_bm25.py`; `scripts/run_retrieval.py` | `runs/bm25_val.jsonl`; `results/bm25_tuning.json`; `results/bm25_val.json` |
+| Dense MiniLM + FAISS | `src/retrieval/dense.py`; `scripts/run_retrieval.py` | `runs/dense_val.jsonl`; `results/dense_val.json` |
+| Hybrid retrieval and cross-encoder reranking | `src/retrieval/hybrid.py`; `src/retrieval/rerank.py`; `scripts/run_hybrid.py`; `scripts/run_rerank.py` | `runs/hybrid_val.jsonl`; `runs/rerank_val.jsonl`; `results/hybrid_val.json`; `results/rerank_val.json`; `results/retrieval_val.md` |
+| Evidence-set selection and gap handling | `src/selection/mmr.py`; `src/selection/gap_fill.py`; `src/selection/aspect.py`; `scripts/run_mmr.py`; `scripts/run_gap_fill.py`; `scripts/run_aspect_pilot.py`; `scripts/run_aspect_selection.py`; `scripts/tune_aspect.py` | `runs/mmr_val.jsonl`; `runs/gap_fill_val.jsonl`; `results/mmr_tuning.json`; `results/mmr_drop_analysis_val.md`; `results/aspect_pilot_val.json` |
+| Cited answers and answer scoring | `src/llm/prompts.py`; `src/llm/parsing.py`; `scripts/generate_answers.py`; `src/eval/answers.py`; `scripts/evaluate_answers.py` | `results/answers_gap_fill_val.jsonl`; `results/answers_gap_fill_val_answer_eval.json`; full Stage 1 output pending (see `stage1.md`) |
+| Retrieval metrics, significance, and figures | `src/eval/metrics.py`; `src/eval/bootstrap.py`; `scripts/bootstrap.py`; `scripts/make_tables.py` | `results/bootstrap_val.json`; `results/retrieval_val.tex`; `results/complete_recall_at_k_val.png` |
+| LLM caching, usage, and cost estimates | `src/llm/client.py`; `scripts/llm_usage.py`; `scripts/estimate_cost.py` | `results/cost_estimate.json`; actual usage requires local `cache/llm.sqlite` |
+
+Run files and results above are the saved QASPER dev/validation artifacts. The current repository does not contain a MuSiQue data loader, evaluation run, or results, so do not report it as a completed second benchmark.
+
+See [stage1.md](stage1.md) for the current final-project stage breakdown, Stage 1 details, and the MuSiQue Stage 2 handoff. Use the project history and team contribution assessment for individual attribution. Disclose substantial AI-assisted code in this README and add the required AI Usage Statement to the final report with the tools used and how outputs were reviewed.
+
+## AI usage disclosure
+
+OpenAI Codex was used to review the current repository, implement the final Stage 1 aspect/QA changes, and draft the Stage 1 handoff in this update. The team should add any AI tools used during earlier implementation or writing, identify affected components, and verify all generated code and claims before submission.
 
 ## Data contract
 | File | Row schema |

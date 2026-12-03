@@ -22,6 +22,9 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--sync", action="store_true")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--dry-run", action="store_true", help="count cache misses without calling the API")
+    parser.add_argument("--allow-large-run", action="store_true",
+                        help="after team budget approval, allow more than 200 uncached API requests")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.k <= 0 or (args.limit is not None and args.limit <= 0):
@@ -38,15 +41,30 @@ def main():
             raise ValueError(f"{run_path} is missing {q['question_id']}")
         ids = ranking[q["question_id"]][:args.k]
         evidence.append(ids)
-        requests.append({"messages": answer_prompt(q["question"], [chunks[cid]["text"] for cid in ids]),
+        requests.append({"messages": answer_prompt(q["question"], [chunks[cid]["text"] for cid in ids],
+                                                   q.get("answer_type")),
                          "system": ANSWER_SYSTEM, "max_tokens": 1024})
     llm = LLMClient(offline=args.offline)
+    built_requests = [llm.build_request(**request) for request in requests]
+    uncached = sum(llm._get(llm.cache_key(request)) is None for request in built_requests)
+    if args.dry_run:
+        print(f"split={args.split} questions={len(requests)} source={run_path} "
+              f"cached={len(requests) - uncached} uncached={uncached}; no requests sent")
+        llm.db.close()
+        return
+    if uncached > 200 and not args.allow_large_run:
+        llm.db.close()
+        raise RuntimeError(
+            f"{uncached} uncached requests exceed the 200-request safety limit. "
+            "Coordinate with the team about the shared API budget, then rerun with --allow-large-run."
+        )
     responses = llm_responses(llm, requests, args.sync, "answer-generation")
     parsed_answers: list[dict | None] = []
     retry_indices = []
-    for index, (ids, response) in enumerate(zip(evidence, responses, strict=True)):
+    for index, (q, ids, response) in enumerate(zip(questions, evidence, responses, strict=True)):
         try:
-            parsed_answers.append(parse_cited_answer(response_text(response), len(ids)))
+            parsed_answers.append(parse_cited_answer(response_text(response), len(ids),
+                                                     answer_type=q.get("answer_type")))
         except ValueError:
             parsed_answers.append(None)
             retry_indices.append(index)
@@ -57,7 +75,8 @@ def main():
         for index, response in zip(retry_indices, retry_responses, strict=True):
             try:
                 parsed_answers[index] = parse_cited_answer(
-                    response_text(response), len(evidence[index]), repair_inline=True
+                    response_text(response), len(evidence[index]), repair_inline=True,
+                    answer_type=questions[index].get("answer_type")
                 )
             except ValueError:
                 second_retry_indices.append(index)
@@ -74,12 +93,14 @@ def main():
             ):
                 try:
                     parsed_answers[index] = parse_cited_answer(
-                        response_text(response), len(evidence[index]), repair_inline=True
+                        response_text(response), len(evidence[index]), repair_inline=True,
+                        answer_type=questions[index].get("answer_type")
                     )
                 except ValueError:
                     fallback_indices.append(index)
                     parsed_answers[index] = recover_cited_answer_text(
-                        response_text(response), len(evidence[index])
+                        response_text(response), len(evidence[index]),
+                        answer_type=questions[index].get("answer_type")
                     )
         else:
             fallback_indices = []

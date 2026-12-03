@@ -53,7 +53,8 @@ def parse_gap_review(text: str) -> dict:
     return {"missing": missing, "query": query, "reason": reason.strip()}
 
 
-def parse_cited_answer(text: str, n_paragraphs: int, *, repair_inline: bool = False) -> dict:
+def parse_cited_answer(text: str, n_paragraphs: int, *, repair_inline: bool = False,
+                       answer_type: str | None = None) -> dict:
     value = json_object(text)
     if set(value) != {"answer", "citations"}:
         raise ValueError("answer response must contain exactly answer and citations")
@@ -65,6 +66,12 @@ def parse_cited_answer(text: str, n_paragraphs: int, *, repair_inline: bool = Fa
         raise ValueError("citations must be unique in-range paragraph numbers")
     if answer.strip().rstrip(".").lower() == "unanswerable" and citations:
         raise ValueError("an unanswerable response cannot cite paragraphs")
+    if answer_type == "boolean" and answer.strip().lower() != "unanswerable":
+        if answer.strip() not in {"Yes", "No"}:
+            raise ValueError("boolean answers must be exactly Yes or No")
+        if not citations:
+            raise ValueError("boolean answers must identify supporting citations")
+        return {"answer": answer.strip(), "citations": citations}
     inline = {int(index) for index in re.findall(r"\[(\d+)\]", answer)}
     if inline != set(citations):
         if not repair_inline:
@@ -77,7 +84,8 @@ def parse_cited_answer(text: str, n_paragraphs: int, *, repair_inline: bool = Fa
     return {"answer": answer.strip(), "citations": citations}
 
 
-def recover_cited_answer_text(text: str, n_paragraphs: int) -> dict:
+def recover_cited_answer_text(text: str, n_paragraphs: int,
+                              answer_type: str | None = None) -> dict:
     """Recover a labeled/plain-text answer after structured retries are exhausted."""
     text = text.strip()
     if not text:
@@ -93,6 +101,11 @@ def recover_cited_answer_text(text: str, n_paragraphs: int) -> dict:
     text = re.sub(r"(?im)^\s*citations?\s*:.*$", "", text).strip()
     if not text:
         return {"answer": "Unanswerable.", "citations": []}
+    if answer_type == "boolean":
+        match = re.match(r"(?is)^\s*(yes|no)\b", text)
+        if not match or not citations:
+            return {"answer": "Unanswerable.", "citations": []}
+        return {"answer": match.group(1).capitalize(), "citations": citations}
     inline = {int(index) for index in re.findall(r"\[(\d+)\]", text)}
     if inline != set(citations):
         text = re.sub(r"\s*\[\d+\]", "", text).strip()

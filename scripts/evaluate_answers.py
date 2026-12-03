@@ -14,28 +14,35 @@ from src.paths import RESULTS, questions_path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--predictions", type=Path, required=True)
+    parser.add_argument("--predictions", type=Path, nargs="+", required=True,
+                        help="one or more answer JSONL files; multiple files produce a per-system report")
     parser.add_argument("--split", choices=["train", "tune", "val"], default="val")
     parser.add_argument("--partial", action="store_true",
                         help="score only predicted question IDs (for smoke tests)")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     qids = {q["question_id"] for q in read_jsonl(questions_path(args.split))}
-    predictions = {}
-    for row in read_jsonl(args.predictions):
-        qid = row["question_id"]
-        if qid in predictions:
-            raise ValueError(f"duplicate prediction for {qid}")
-        predictions[qid] = strip_inline_citations(row["predicted_answer"])
-    if not set(predictions) <= qids:
-        raise ValueError("predictions contain question IDs outside the requested split")
-    evaluation_qids = set(predictions) if args.partial else qids
-    result = evaluate_answers(references_from_raw(
-        load_raw("train" if args.split == "tune" else args.split), evaluation_qids), predictions)
-    result["partial"] = args.partial
-    out = args.out or RESULTS / f"{args.predictions.stem}_answer_eval.json"
-    out.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps(result, indent=2))
+    raw = load_raw("train" if args.split == "tune" else args.split)
+    results = {}
+    for path in args.predictions:
+        predictions = {}
+        for row in read_jsonl(path):
+            qid = row["question_id"]
+            if qid in predictions:
+                raise ValueError(f"{path}: duplicate prediction for {qid}")
+            predictions[qid] = strip_inline_citations(row["predicted_answer"])
+        if not set(predictions) <= qids:
+            raise ValueError(f"{path}: predictions contain question IDs outside the requested split")
+        evaluation_qids = set(predictions) if args.partial else qids
+        result = evaluate_answers(references_from_raw(raw, evaluation_qids), predictions)
+        result["partial"] = args.partial
+        results[path.stem] = result
+    multi = len(results) > 1
+    payload = {"split": args.split, "systems": results} if multi else next(iter(results.values()))
+    out = args.out or (RESULTS / f"answer_eval_{args.split}.json" if multi else
+                       RESULTS / f"{args.predictions[0].stem}_answer_eval.json")
+    out.write_text(json.dumps(payload, indent=2) + "\n")
+    print(json.dumps(payload, indent=2))
     print(f"-> {out}")
 
 

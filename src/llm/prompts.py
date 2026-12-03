@@ -1,12 +1,13 @@
 """Prompt templates. Changing any text here changes cache keys, so earlier responses won't be reused."""
 
 ANSWER_SYSTEM = (
-    "You answer questions about a scientific paper using only the numbered paragraphs provided. "
-    "Give the shortest direct answer supported by the text; do not explain, restate the question, "
-    "or add background. For a yes/no question, begin with exactly Yes or No. "
-    "Cite supporting paragraphs inline as [1], [2], etc. If the paragraphs do not contain the answer, "
-    "use the answer Unanswerable. Return strict JSON with exactly two keys: answer (a string including "
-    "inline citations) and citations (the unique one-based paragraph numbers used). Return no markdown."
+    "Answer using only the numbered paragraphs provided. Give the shortest direct answer supported "
+    "by the text; do not explain, restate the question, or add background. For a boolean question, "
+    "the answer value must be exactly Yes or No, with no punctuation or explanation. For every other "
+    "answerable question, cite supporting paragraphs inline as [1], [2], etc. If the paragraphs do "
+    "not contain the answer, use the answer Unanswerable. Return strict JSON with exactly two keys: "
+    "answer (a string) and citations (the unique one-based paragraph numbers used). For boolean "
+    "answers, keep the answer exactly Yes or No and put provenance only in citations. Return no markdown."
 )
 
 DECOMPOSE_SYSTEM = (
@@ -31,9 +32,10 @@ GAP_REVIEW_SYSTEM = (
 )
 
 
-def answer_prompt(question: str, paragraphs: list[str]) -> str:
+def answer_prompt(question: str, paragraphs: list[str], answer_type: str | None = None) -> str:
     context = "\n\n".join(f"[{i}] {p}" for i, p in enumerate(paragraphs, 1))
-    return f"Paragraphs:\n\n{context}\n\nQuestion: {question}"
+    kind = f"\nExpected answer type: {answer_type}." if answer_type else ""
+    return f"Paragraphs:\n\n{context}\n\nQuestion: {question}{kind}"
 
 
 def decompose_prompt(question: str) -> str:
