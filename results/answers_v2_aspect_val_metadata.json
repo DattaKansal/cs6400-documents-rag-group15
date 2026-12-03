@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "runs/aspect_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 112,
+    "misses": 1529,
+    "cost_usd": 0.16494124999999987
+  },
+  "answer_retries": 673,
+  "answer_second_retries": 45,
+  "answer_text_fallbacks": 34
+}

@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "runs/rerank_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 0,
+    "misses": 1614,
+    "cost_usd": 0.1724145000000003
+  },
+  "answer_retries": 641,
+  "answer_second_retries": 50,
+  "answer_text_fallbacks": 37
+}

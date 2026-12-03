@@ -1,0 +1,89 @@
+{
+  "split": "val",
+  "systems": {
+    "answers_v2_rerank_val": {
+      "answer_f1": 0.42389935202860357,
+      "answer_f1_by_type": {
+        "extractive": 0.4180401805544158,
+        "abstractive": 0.2683278571363748,
+        "boolean": 0.6930402930402931,
+        "none": 0.847863247863248
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_mmr_val": {
+      "answer_f1": 0.42389935202860357,
+      "answer_f1_by_type": {
+        "extractive": 0.4180401805544158,
+        "abstractive": 0.2683278571363748,
+        "boolean": 0.6930402930402931,
+        "none": 0.847863247863248
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_gap_fill_val": {
+      "answer_f1": 0.42377107680235226,
+      "answer_f1_by_type": {
+        "extractive": 0.4180067295838158,
+        "abstractive": 0.2679163345026299,
+        "boolean": 0.6930402930402931,
+        "none": 0.847863247863248
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_bm25_val": {
+      "answer_f1": 0.36720647448181787,
+      "answer_f1_by_type": {
+        "extractive": 0.3442173560222285,
+        "abstractive": 0.21991611444510384,
+        "boolean": 0.6666666666666666,
+        "none": 0.8294573643410852
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_dense_val": {
+      "answer_f1": 0.3632614041424109,
+      "answer_f1_by_type": {
+        "extractive": 0.34232612968022674,
+        "abstractive": 0.22741217537685468,
+        "boolean": 0.6483516483516484,
+        "none": 0.825
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_hybrid_val": {
+      "answer_f1": 0.390255298700072,
+      "answer_f1_by_type": {
+        "extractive": 0.38449683889692865,
+        "abstractive": 0.23870784839593484,
+        "boolean": 0.6413043478260869,
+        "none": 0.8306077694235589
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    },
+    "answers_v2_aspect_val": {
+      "answer_f1": 0.4548465275117876,
+      "answer_f1_by_type": {
+        "extractive": 0.44383305920805854,
+        "abstractive": 0.3124428394378819,
+        "boolean": 0.7741935483870968,
+        "none": 0.7761904761904762
+      },
+      "n": 923,
+      "missing_predictions": 0,
+      "partial": false
+    }
+  }
+}

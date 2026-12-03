@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "runs/gap_fill_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 1596,
+    "misses": 22,
+    "cost_usd": 0.00223425
+  },
+  "answer_retries": 645,
+  "answer_second_retries": 50,
+  "answer_text_fallbacks": 37
+}
