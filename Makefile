@@ -72,7 +72,7 @@ retrieval-report:
 	$(MAKE) bootstrap
 	$(MAKE) tables
 
-# First create tune retrieval/reranker inputs as documented in the Stage 4 handoff.
+# Needs the tune-split retrieval and reranker runs first.
 tune-mmr:
 	$(PY) -m scripts.tune_mmr
 
