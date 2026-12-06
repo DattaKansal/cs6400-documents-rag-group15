@@ -88,10 +88,17 @@ def compare_results(results: dict[str, dict], questions: list[dict],
         if set(result.get("per_question", {})) != qids or result["n"]["missing_from_run"]:
             raise ValueError(f"{name}: incomplete or mismatched per-question evaluation")
     rows = []
+    if any("hop_count" in q for q in questions):
+        subsets = [("overall", questions)] + [
+            (f"hop_{hop}", [q for q in questions if q.get("hop_count") == hop])
+            for hop in sorted({q["hop_count"] for q in questions})
+        ]
+    else:
+        subsets = [(subset, [q for q in questions if subset == "overall" or
+                             q["is_multi"] == (subset == "multi")])
+                   for subset in ("overall", "single", "multi")]
     for baseline, candidate in comparisons:
-        for subset in ("overall", "single", "multi"):
-            selected = [q for q in questions if subset == "overall" or
-                        q["is_multi"] == (subset == "multi")]
+        for subset, selected in subsets:
             if not selected:
                 continue
             labels = [q["paper_id"] for q in selected] if unit == "paper" else None

@@ -16,7 +16,7 @@ DECOMPOSE_SYSTEM = (
 )
 
 ASPECT_SELECTION_SYSTEM = (
-    "You select a complementary set of evidence paragraphs from a scientific paper. "
+    "You select a complementary set of evidence paragraphs for a question. "
     "Identify the distinct information needs in the question, then choose up to the requested number "
     "of numbered paragraphs that jointly cover those needs. Use only the supplied paragraphs. "
     "Return strict JSON with exactly two keys: aspects (an array of short strings) and selected "
@@ -24,7 +24,7 @@ ASPECT_SELECTION_SYSTEM = (
 )
 
 GAP_REVIEW_SYSTEM = (
-    "You review evidence selected for a question about a scientific paper. Decide whether a distinct "
+    "You review evidence selected for a question. Decide whether a distinct "
     "piece of information needed to answer the question is missing. If so, write one short, targeted "
     "search query for that missing information. Return strict JSON with exactly three keys: missing "
     "(boolean), query (a string when missing is true, otherwise null), and reason (a short string). "

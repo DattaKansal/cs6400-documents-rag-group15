@@ -1,0 +1,42 @@
+{
+  "tune": {
+    "dataset": "musique-ans",
+    "split": "tune",
+    "seed": 6400,
+    "source_questions": 19938,
+    "sample_questions": 200,
+    "hop_counts": {
+      "2": 144,
+      "3": 44,
+      "4": 12
+    },
+    "paragraph_occurrences": 4000,
+    "unique_chunks": 3572,
+    "supporting_occurrences": 468,
+    "gold_chunks_per_question": {
+      "2": 144,
+      "3": 44,
+      "4": 12
+    }
+  },
+  "val": {
+    "dataset": "musique-ans",
+    "split": "val",
+    "seed": 6400,
+    "source_questions": 2417,
+    "sample_questions": 1000,
+    "hop_counts": {
+      "2": 518,
+      "3": 314,
+      "4": 168
+    },
+    "paragraph_occurrences": 19996,
+    "unique_chunks": 11650,
+    "supporting_occurrences": 2650,
+    "gold_chunks_per_question": {
+      "2": 518,
+      "3": 314,
+      "4": 168
+    }
+  }
+}

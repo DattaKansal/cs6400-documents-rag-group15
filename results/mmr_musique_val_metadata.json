@@ -1,0 +1,17 @@
+{
+  "system": "mmr",
+  "dataset": "musique",
+  "split": "val",
+  "n_questions": 1000,
+  "lambda": 1.0,
+  "normalization": "minmax",
+  "redundancy": "max clipped-at-zero MiniLM cosine to selected set",
+  "ranking_limit": 50,
+  "score_source": "runs/rerank_scores_musique_val.jsonl",
+  "embedding_source": "indexes/dense_musique_val.npz",
+  "source_sha256": {
+    "rerank_scores_musique_val.jsonl": "28e72f59361e4700e73e144ae368ede93e8cdd835c7621ef8aca5772914208a2",
+    "dense_musique_val.npz": "0313d108eb9612821bb0c47209f1121c2ca5d5d98258891db31732b72849d8e4"
+  },
+  "elapsed_seconds": 3.0304610410239547
+}

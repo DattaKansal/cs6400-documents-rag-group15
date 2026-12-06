@@ -23,6 +23,9 @@ make gap-fill  # one cached gap review + bounded targeted retrieval per question
 make answers   # generate cited answers from the gap-filled evidence
 make answers-all # cited answers for every retrieval system (results/answers_v2_*)
 make answer-eval # official QASPER token F1 overall and by answer type
+make data-musique # download/build deterministic 200-tune and 1,000-dev MuSiQue samples
+make musique-retrieval # BM25, dense, RRF, BGE, and MMR on pooled MuSiQue corpus
+make musique-dry-run # count uncached aspect/answer requests without API calls
 make answer-eval-all # compare answer F1 by type across configurations
 make bootstrap # compare retrieval runs with paired bootstrap tests
 make tables    # generate LaTeX tables and Recall@k plots
@@ -68,9 +71,11 @@ Parts of this code were written with AI coding assistants (Claude Code, OpenAI C
 |---|---|
 | `data/processed/qasper_{train,val,test}_chunks.jsonl` | `chunk_id, paper_id, section, position, type ("paragraph"/"caption"), text` |
 | `data/processed/qasper_{train,val,test,tune}_questions.jsonl` | `question_id, paper_id, question, answer_type, evidence_sets: [[chunk_id]], is_multi` |
-| `runs/{system}_{split}.jsonl` | `question_id, ranked: [chunk_id] (best first), scores: [float]` |
+| `runs/{system}_{split}.jsonl` | QASPER: `question_id, ranked: [chunk_id], scores: [float]` |
+| `runs/{system}_musique_{split}.jsonl` | MuSiQue, using the same standard run schema |
 
 - Splits: `val` = QASPER dev, our milestone evaluation set. `tune` = 300 train questions (seed 6400) for hyperparameter tuning. `train` = all train questions.
+- MuSiQue uses a deterministic 200-question train sample (`tune`) and 1,000-question dev sample (`val`), stratified by hop count with seed 6400. Candidate paragraphs are deduplicated into one split-wide retrieval pool.
 - Retrieval is per paper. A retriever implements `retrieve(question, paper_id, k) -> [(chunk_id, score)]` (`src/retrieval/base.py`). `run_retriever` and `save_run` write the run file. `python -m scripts.evaluate --run runs/<system>_val.jsonl --split val` scores it.
 
 ## Metrics

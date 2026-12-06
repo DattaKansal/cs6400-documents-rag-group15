@@ -15,7 +15,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import anthropic
 from dotenv import load_dotenv
 
 from src.paths import CACHE, ROOT
@@ -87,6 +86,10 @@ class LLMClient:
     @property
     def client(self):
         if self._client is None:
+            # The SDK's top-level package imports thousands of generated types.
+            # Defer it until a real API call; cache-only and dry-run commands do
+            # not need the network client at all.
+            import anthropic
             self._client = anthropic.Anthropic()
         return self._client
 
@@ -138,7 +141,10 @@ class LLMClient:
             return cached
         try:
             response = self.client.messages.create(**request).model_dump(mode="json")
-        except anthropic.AuthenticationError as e:
+        except Exception as e:
+            import anthropic
+            if not isinstance(e, anthropic.AuthenticationError):
+                raise
             raise RuntimeError("Claude API rejected the key: check ANTHROPIC_API_KEY in .env") from e
         self._put(key, request, response, "sync", tag)
         return response

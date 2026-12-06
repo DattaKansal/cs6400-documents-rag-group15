@@ -70,6 +70,13 @@ def evaluate(run_path: str | Path, questions_path: str | Path, ks=KS, per_questi
         "single": _mean(single),
         "multi": _mean(multi),
     }
+    hop_values = sorted({q["hop_count"] for q in questions if "hop_count" in q})
+    if hop_values:
+        result["by_hop"] = {}
+        for hop in hop_values:
+            selected = [rows[q["question_id"]] for q in questions if q.get("hop_count") == hop]
+            result["by_hop"][str(hop)] = _mean(selected)
+            result["n"][f"hop_{hop}"] = len(selected)
     if per_question:
         result["per_question"] = rows
     return result

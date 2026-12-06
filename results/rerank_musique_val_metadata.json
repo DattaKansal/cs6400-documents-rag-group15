@@ -1,0 +1,38 @@
+{
+  "system": "rerank",
+  "dataset": "musique",
+  "split": "val",
+  "n_questions": 1000,
+  "model_config": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "mps",
+    "precision": "float32",
+    "max_length": 512,
+    "score_type": "raw_logit",
+    "truncation": "longest_first",
+    "schema": 1
+  },
+  "batch_size": 8,
+  "candidate_depth_per_source": 30,
+  "rrf_k": 60,
+  "candidate_policy": "full union of per-source top-N, before top-50 truncation",
+  "ranking_limit": 50,
+  "candidate_pairs": 53191,
+  "cache_hits": 54,
+  "cache_misses": 53137,
+  "elapsed_seconds": 1941.0106297499733,
+  "question_seconds_median": 1.8289291045512073,
+  "question_seconds_p95": 2.5772717000974805,
+  "latency_note": "end-to-end scoring per question; first cache miss includes model load; cache affects latency",
+  "source_sha256": {
+    "bm25_musique_val.jsonl": "dc98c794e7a058ea758ec354bf792f20b90c5dbf5fba151b82976186ee0612e0",
+    "dense_musique_val.jsonl": "fa57becd4250fe498b131a4a78e82fdb54b6f1c52b83f32cfe7fc7301c10abcb"
+  },
+  "platform": "macOS-26.3.1-arm64-arm-64bit",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.22.1",
+    "numpy": "2.5.4"
+  }
+}

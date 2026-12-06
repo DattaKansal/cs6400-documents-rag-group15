@@ -15,7 +15,7 @@ from tqdm import tqdm
 from scripts.run_hybrid import add_candidate_arguments, load_candidates
 from src.eval.runs import save_run
 from src.io_utils import write_jsonl
-from src.paths import CACHE, RESULTS, RUNS
+from src.paths import CACHE, RESULTS, RUNS, artifact_stem
 from src.retrieval.rerank import (DEFAULT_MODEL, DEFAULT_REVISION, CrossEncoderScorer,
                                   ScoreCache, replay_scores, rerank_question)
 
@@ -43,9 +43,12 @@ def main():
     questions, by_paper, candidates, paths = load_candidates(args)
     if args.limit is not None:
         questions, candidates = questions[:args.limit], candidates[:args.limit]
-    suffix = args.split + (f"_first{args.limit}" if args.limit is not None else "")
-    out = args.out or RUNS / f"rerank_{suffix}.jsonl"
-    scores_out = args.scores_out or RUNS / f"rerank_scores_{suffix}.jsonl"
+    suffix = artifact_stem("rerank", args.split, args.dataset)
+    score_suffix = artifact_stem("rerank_scores", args.split, args.dataset)
+    if args.limit is not None:
+        suffix, score_suffix = f"{suffix}_first{args.limit}", f"{score_suffix}_first{args.limit}"
+    out = args.out or RUNS / f"{suffix}.jsonl"
+    scores_out = args.scores_out or RUNS / f"{score_suffix}.jsonl"
     if args.scores_in:
         rows, _ = replay_scores(args.scores_in, questions, candidates, args.k)
         save_run(out, rows)
@@ -73,7 +76,8 @@ def main():
             latencies.append(time.perf_counter() - tick)
         save_run(out, rows)
         write_jsonl(scores_out, score_rows)
-        metadata = {"system": "rerank", "split": args.split, "n_questions": len(questions),
+        metadata = {"system": "rerank", "dataset": args.dataset, "split": args.split,
+                    "n_questions": len(questions),
                     "model_config": scorer.config, "batch_size": args.batch_size,
                     "candidate_depth_per_source": args.candidate_depth, "rrf_k": args.rrf_k,
                     "candidate_policy": "full union of per-source top-N, before top-50 truncation",
