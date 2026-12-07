@@ -5,7 +5,6 @@ import argparse
 import json
 from pathlib import Path
 
-from scripts.run_gap_fill import llm_responses
 from src.eval.runs import load_run
 from src.io_utils import read_jsonl, write_jsonl
 from src.llm.client import LLMClient, response_text
@@ -62,7 +61,7 @@ def main():
             f"{uncached} uncached requests exceed the 200-request safety limit. "
             "Coordinate with the team about the shared API budget, then rerun with --allow-large-run."
         )
-    responses = llm_responses(llm, requests, args.sync, usage_tag)
+    responses = llm.complete_many(requests, sync=args.sync, tag=usage_tag)
     parsed_answers: list[dict | None] = []
     retry_indices = []
     locally_repaired_indices = []
@@ -80,7 +79,9 @@ def main():
                 retry_indices.append(index)
     if retry_indices:
         retry_requests = [{**requests[index], "max_tokens": 2048} for index in retry_indices]
-        retry_responses = llm_responses(llm, retry_requests, args.sync, f"{usage_tag}-retry")
+        retry_responses = llm.complete_many(
+            retry_requests, sync=args.sync, tag=f"{usage_tag}-retry"
+        )
         second_retry_indices = []
         for index, response in zip(retry_indices, retry_responses, strict=True):
             try:
@@ -93,8 +94,8 @@ def main():
             second_retry_requests = [
                 {**requests[index], "max_tokens": 4096} for index in second_retry_indices
             ]
-            second_retry_responses = llm_responses(
-                llm, second_retry_requests, args.sync, f"{usage_tag}-retry2"
+            second_retry_responses = llm.complete_many(
+                second_retry_requests, sync=args.sync, tag=f"{usage_tag}-retry2"
             )
             fallback_indices = []
             for index, response in zip(

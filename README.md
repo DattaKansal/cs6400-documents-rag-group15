@@ -1,6 +1,6 @@
 # CS 6400 Group 15: Evidence-Set Selection for RAG
 
-Retrieval over QASPER that selects a *set* of paragraphs covering a question, compared against sparse (BM25) and dense (MiniLM + FAISS) baselines. Committed evaluation artifacts cover QASPER validation; the code also supports the QASPER test split. MuSiQue is not implemented yet.
+Retrieval over QASPER and MuSiQue that selects a *set* of paragraphs covering a question, compared against sparse (BM25) and dense (MiniLM + FAISS) baselines. Committed evaluation artifacts cover QASPER validation/test retrieval and MuSiQue validation retrieval.
 
 Team: Akshar Ravichandran, Ananya Shetty, Anish Lodh, Dattathreya Kansal.
 
@@ -25,6 +25,7 @@ make answers-all # cited answers for every retrieval system (results/answers_v2_
 make answer-eval # official QASPER token F1 overall and by answer type
 make data-musique # download/build deterministic 200-tune and 1,000-dev MuSiQue samples
 make musique-retrieval # BM25, dense, RRF, BGE, and MMR on pooled MuSiQue corpus
+make musique-analysis # summarize retrieval metrics and compare systems by hop count
 make musique-dry-run # count uncached aspect/answer requests without API calls
 make answer-eval-all # compare answer F1 by type across configurations
 make bootstrap # compare retrieval runs with paired bootstrap tests
@@ -37,7 +38,7 @@ LLM targets (`tune-aspect`, `aspect`, `gap-fill`, `answers-all`) accept `--dry-r
 
 ## Layout
 ```
-src/data/        QASPER loading, chunking, gold-evidence mapping
+src/data/        QASPER and MuSiQue loading, chunking, gold-evidence mapping
 src/retrieval/   Retriever interface (base.py); BM25, dense, hybrid, rerank go here
 src/selection/   evidence-set selection (MMR, aspect coverage, gap filling)
 src/llm/         Claude client + response cache
@@ -54,12 +55,15 @@ results/         metric JSONs, tables, figures
 | Report component | Implementation | Reproducible evidence |
 |---|---|---|
 | QASPER loading, chunking, and evidence mapping | `src/data/qasper.py`; `scripts/download_qasper.py`; `scripts/build_qasper.py` | `results/data_stats.json`; `make data` |
+| MuSiQue-Ans sampling, pooled corpus, and evidence mapping | `src/data/musique.py`; `scripts/download_musique.py`; `scripts/build_musique.py` | `results/musique_data_stats.json`; `make data-musique` |
 | Sparse BM25 and parameter tuning | `src/retrieval/bm25.py`; `scripts/tune_bm25.py`; `scripts/run_retrieval.py` | `runs/bm25_val.jsonl`; `results/bm25_tuning.json`; `results/bm25_val.json` |
 | Dense MiniLM + FAISS | `src/retrieval/dense.py`; `scripts/run_retrieval.py` | `runs/dense_val.jsonl`; `results/dense_val.json` |
 | Hybrid retrieval and cross-encoder reranking | `src/retrieval/hybrid.py`; `src/retrieval/rerank.py`; `scripts/run_hybrid.py`; `scripts/run_rerank.py` | `runs/hybrid_val.jsonl`; `runs/rerank_val.jsonl`; `results/hybrid_val.json`; `results/rerank_val.json`; `results/retrieval_val.md` |
 | Evidence-set selection and gap handling | `src/selection/mmr.py`; `src/selection/gap_fill.py`; `src/selection/aspect.py`; `scripts/run_mmr.py`; `scripts/run_gap_fill.py`; `scripts/run_aspect_pilot.py`; `scripts/run_aspect_selection.py`; `scripts/tune_aspect.py` | `runs/mmr_val.jsonl`; `runs/gap_fill_val.jsonl`; `results/mmr_tuning.json`; `results/mmr_drop_analysis_val.md`; `results/aspect_pilot_val.json` |
 | Cited answers and answer scoring | `src/llm/prompts.py`; `src/llm/parsing.py`; `scripts/generate_answers.py`; `src/eval/answers.py`; `scripts/evaluate_answers.py` | `results/answers_v2_<system>_<split>.jsonl`; `results/answer_eval_<split>.json`; `scripts/check_official_f1.py` |
+| MuSiQue answer generation and EM/F1 by hop | `scripts/generate_answers.py`; `src/eval/musique_answers.py`; `scripts/evaluate_answers.py` | `results/answers_musique_{rerank,aspect}_val.jsonl`; `results/answer_eval_musique_val.json` |
 | Retrieval metrics, significance, and figures | `src/eval/metrics.py`; `src/eval/bootstrap.py`; `scripts/bootstrap.py`; `scripts/make_tables.py` | `results/bootstrap_val.json`; `results/retrieval_val.tex`; `results/complete_recall_at_k_val.png` |
+| MuSiQue retrieval and hop analysis | `scripts/analyze_musique_results.py`; `scripts/bootstrap.py` | `runs/*_musique_val.jsonl`; `results/*_musique_val.json`; `results/musique_analysis_val.json`; `results/bootstrap_musique_val.json` |
 | LLM caching, usage, cost, and efficiency | `src/llm/client.py`; `scripts/llm_usage.py`; `scripts/estimate_cost.py`; `scripts/measure_efficiency.py` | `results/cost_estimate.json`; `results/efficiency_<split>.json` |
 
 ## AI usage
@@ -76,7 +80,7 @@ Parts of this code were written with AI coding assistants (Claude Code, OpenAI C
 
 - Splits: `val` = QASPER dev, our milestone evaluation set. `tune` = 300 train questions (seed 6400) for hyperparameter tuning. `train` = all train questions.
 - MuSiQue uses a deterministic 200-question train sample (`tune`) and 1,000-question dev sample (`val`), stratified by hop count with seed 6400. Candidate paragraphs are deduplicated into one split-wide retrieval pool.
-- Retrieval is per paper. A retriever implements `retrieve(question, paper_id, k) -> [(chunk_id, score)]` (`src/retrieval/base.py`). `run_retriever` and `save_run` write the run file. `python -m scripts.evaluate --run runs/<system>_val.jsonl --split val` scores it.
+- QASPER retrieval is per paper; MuSiQue retrieval uses a deduplicated split-wide corpus. A retriever implements `retrieve(question, paper_id, k) -> [(chunk_id, score)]` (`src/retrieval/base.py`). `run_retriever` and `save_run` write the run file. `python -m scripts.evaluate --run runs/<system>_val.jsonl --split val` scores a QASPER run; add `--dataset musique` for MuSiQue.
 
 ## Metrics
 Complete Evidence Recall@k, Evidence Recall@k, Precision@k, Hit@k (k = 1, 3, 5, 10) and MRR.

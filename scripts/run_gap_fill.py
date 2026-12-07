@@ -23,12 +23,6 @@ FOLLOWUP_BM25_K1 = 0.8
 FOLLOWUP_BM25_B = 0.4
 
 
-def llm_responses(llm: LLMClient, requests: list[dict], sync: bool, tag: str) -> list[dict]:
-    if sync:
-        return [llm.complete(tag=tag, **request) for request in requests]
-    return llm.complete_batch(requests, tag=tag)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["val", "tune", "train", "test"], default="val")
@@ -73,7 +67,7 @@ def main():
                          # entire output allowance before emitting JSON.
                          "system": GAP_REVIEW_SYSTEM, "max_tokens": 512})
     llm = LLMClient(offline=args.offline)
-    responses = llm_responses(llm, requests, args.sync, "gap-review")
+    responses = llm.complete_many(requests, sync=args.sync, tag="gap-review")
     decisions: list[dict | None] = []
     retry_indices = []
     for index, response in enumerate(responses):
@@ -84,7 +78,9 @@ def main():
             retry_indices.append(index)
     if retry_indices:
         retry_requests = [{**requests[index], "max_tokens": 1024} for index in retry_indices]
-        retry_responses = llm_responses(llm, retry_requests, args.sync, "gap-review-retry")
+        retry_responses = llm.complete_many(
+            retry_requests, sync=args.sync, tag="gap-review-retry"
+        )
         for index, response in zip(retry_indices, retry_responses, strict=True):
             decisions[index] = parse_gap_review(response_text(response))
     decisions = [decision for decision in decisions if decision is not None]
