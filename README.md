@@ -61,7 +61,7 @@ results/         metric JSONs, tables, figures
 | Hybrid retrieval and cross-encoder reranking | `src/retrieval/hybrid.py`; `src/retrieval/rerank.py`; `scripts/run_hybrid.py`; `scripts/run_rerank.py` | `runs/hybrid_val.jsonl`; `runs/rerank_val.jsonl`; `results/hybrid_val.json`; `results/rerank_val.json`; `results/retrieval_val.md` |
 | Evidence-set selection and gap handling | `src/selection/mmr.py`; `src/selection/gap_fill.py`; `src/selection/aspect.py`; `scripts/run_mmr.py`; `scripts/run_gap_fill.py`; `scripts/run_aspect_pilot.py`; `scripts/run_aspect_selection.py`; `scripts/tune_aspect.py` | `runs/mmr_val.jsonl`; `runs/gap_fill_val.jsonl`; `results/mmr_tuning.json`; `results/mmr_drop_analysis_val.md`; `results/aspect_pilot_val.json` |
 | Cited answers and answer scoring | `src/llm/prompts.py`; `src/llm/parsing.py`; `scripts/generate_answers.py`; `src/eval/answers.py`; `scripts/evaluate_answers.py` | `results/answers_v2_<system>_<split>.jsonl`; `results/answer_eval_<split>.json`; `scripts/check_official_f1.py` |
-| MuSiQue answer generation and EM/F1 by hop | `scripts/generate_answers.py`; `src/eval/musique_answers.py`; `scripts/evaluate_answers.py` | `results/answers_musique_{rerank,aspect}_val.jsonl`; `results/answer_eval_musique_val.json` |
+| MuSiQue answer generation and EM/F1 by hop | `scripts/generate_answers.py`; `src/eval/musique_answers.py`; `scripts/evaluate_answers.py` | `results/answers_musique_{rerank,aspect}_val.jsonl`; `results/answers_musique_{rerank,aspect}_val_metadata.json`; `results/answer_eval_musique_val.json` |
 | Retrieval metrics, significance, and figures | `src/eval/metrics.py`; `src/eval/bootstrap.py`; `scripts/bootstrap.py`; `scripts/make_tables.py` | `results/bootstrap_val.json`; `results/retrieval_val.tex`; `results/complete_recall_at_k_val.png` |
 | MuSiQue retrieval and hop analysis | `scripts/analyze_musique_results.py`; `scripts/bootstrap.py` | `runs/*_musique_val.jsonl`; `results/*_musique_val.json`; `results/musique_analysis_val.json`; `results/bootstrap_musique_val.json` |
 | LLM caching, usage, cost, and efficiency | `src/llm/client.py`; `scripts/llm_usage.py`; `scripts/estimate_cost.py`; `scripts/measure_efficiency.py` | `results/cost_estimate.json`; `results/efficiency_<split>.json` |
@@ -87,6 +87,28 @@ Complete Evidence Recall@k, Evidence Recall@k, Precision@k, Hit@k (k = 1, 3, 5, 
 - Each metric is scored per annotator evidence set, keeping the max.
 - Results are reported overall and split into single- and multi-evidence questions.
 - See the docstring of `src/eval/metrics.py` for the exact definitions.
+
+## MuSiQue validation results
+
+On the 1,000-question validation sample, aspect selection improves retrieval over the BGE reranker. The paired bootstrap uses 1,000 question-level resamples with seed 6400; aspect gains +0.119 in Complete Evidence Recall@5 over reranking (95% CI [+0.100, +0.140], Holm-adjusted p = 0.048).
+
+| Retrieval system | Complete Evidence Recall@5 | Evidence Recall@5 | Hit@5 | MRR |
+|---|---:|---:|---:|---:|
+| BM25 | 0.079 | 0.371 | 0.735 | 0.613 |
+| Dense | 0.135 | 0.491 | 0.892 | 0.753 |
+| Hybrid | 0.128 | 0.480 | 0.888 | 0.735 |
+| BGE reranker | 0.240 | 0.597 | 0.948 | 0.874 |
+| Aspect selection | 0.359 | 0.685 | 0.975 | 0.907 |
+
+Cited answers were generated from the five selected passages for the reranker and aspect systems. Both scored all 1,000 questions; answer quality falls as the number of supporting hops increases.
+
+| Evidence system | Answer EM | Answer F1 | 2-hop F1 | 3-hop F1 | 4-hop F1 |
+|---|---:|---:|---:|---:|---:|
+| BGE reranker | 0.152 | 0.220 | 0.295 | 0.185 | 0.052 |
+| Aspect selection | 0.213 | 0.307 | 0.377 | 0.282 | 0.134 |
+
+Full retrieval and answer metrics by hop are in `results/musique_analysis_val.json` and `results/answer_eval_musique_val.json`; generation counts and LLM usage are in the answer metadata files listed above.
+The local LLM cache records approximately $0.77 in Batch API costs for MuSiQue aspect selection and these two answer runs, including answer-format retries.
 
 ## LLM calls
 Only the answer-generation and aspect/gap-filling steps call Claude; retrieval and evaluation never do.
