@@ -31,7 +31,7 @@ def llm_responses(llm: LLMClient, requests: list[dict], sync: bool, tag: str) ->
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["val", "tune", "train"], default="val")
+    parser.add_argument("--split", choices=["val", "tune", "train", "test"], default="val")
     parser.add_argument("--run", type=Path, help="evidence reviewed for gaps; defaults to mmr_<split>")
     parser.add_argument("--scores", type=Path, help="full Stage 3 BGE export")
     parser.add_argument("--embeddings", type=Path)

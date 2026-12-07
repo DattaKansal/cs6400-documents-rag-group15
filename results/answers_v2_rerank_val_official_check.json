@@ -1,0 +1,29 @@
+{
+  "predictions": "results/answers_v2_rerank_val.jsonl",
+  "split": "val",
+  "n_questions": 923,
+  "official": {
+    "Answer F1": 0.42389935202860357,
+    "Answer F1 by type": {
+      "extractive": 0.4180401805544158,
+      "abstractive": 0.2683278571363748,
+      "boolean": 0.6930402930402931,
+      "none": 0.847863247863248
+    },
+    "Evidence F1": 0.4900722126074239,
+    "Missing predictions": 0
+  },
+  "ours": {
+    "answer_f1": 0.42389935202860357,
+    "answer_f1_by_type": {
+      "extractive": 0.4180401805544158,
+      "abstractive": 0.2683278571363748,
+      "boolean": 0.6930402930402931,
+      "none": 0.847863247863248
+    },
+    "n": 923,
+    "missing_predictions": 0
+  },
+  "answer_f1_abs_diff": 0.0,
+  "match": true
+}

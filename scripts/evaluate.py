@@ -10,7 +10,7 @@ from src.paths import RESULTS, questions_path
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
-    ap.add_argument("--split", default="val", choices=["train", "tune", "val"])
+    ap.add_argument("--split", default="val", choices=["train", "tune", "val", "test"])
     ap.add_argument("--out", help="defaults to results/<run name>.json")
     args = ap.parse_args()
 

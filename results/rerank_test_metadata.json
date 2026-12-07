@@ -1,0 +1,37 @@
+{
+  "system": "rerank",
+  "split": "test",
+  "n_questions": 1351,
+  "model_config": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "mps",
+    "precision": "float32",
+    "max_length": 512,
+    "score_type": "raw_logit",
+    "truncation": "longest_first",
+    "schema": 1
+  },
+  "batch_size": 8,
+  "candidate_depth_per_source": 30,
+  "rrf_k": 60,
+  "candidate_policy": "full union of per-source top-N, before top-50 truncation",
+  "ranking_limit": 50,
+  "candidate_pairs": 50778,
+  "cache_hits": 10121,
+  "cache_misses": 40593,
+  "elapsed_seconds": 1191.193630542,
+  "question_seconds_median": 0.9762762499999553,
+  "question_seconds_p95": 1.5586815209999827,
+  "latency_note": "end-to-end scoring per question; first cache miss includes model load; cache affects latency",
+  "source_sha256": {
+    "bm25_test.jsonl": "84dea6fa98a4d0401460f2896623e39757b3b5cd86b5ef8d84efda02885fca8f",
+    "dense_test.jsonl": "b6589af0ddf5e794b661508baf797679e099b0a18e16f12935a0dc6377a29814"
+  },
+  "platform": "macOS-26.4.1-arm64-arm-64bit",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.22.1",
+    "numpy": "2.5.4"
+  }
+}

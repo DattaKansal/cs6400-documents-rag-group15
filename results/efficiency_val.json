@@ -1,0 +1,132 @@
+{
+  "split": "val",
+  "n_questions": 923,
+  "n_timed": 200,
+  "bm25": {
+    "index_build_s": 0.3955097499999738,
+    "n": 200,
+    "median_ms": 0.08233350001773942,
+    "p95_ms": 0.17706874998566477
+  },
+  "dense": {
+    "index_build_s": 20.18518599999993,
+    "build_includes_model_load": true,
+    "chunks": 15195,
+    "n": 199,
+    "median_ms": 5.059957999947073,
+    "p95_ms": 6.0431167001524955
+  },
+  "rrf": {
+    "n": 200,
+    "median_ms": 0.010833000033017015,
+    "p95_ms": 0.012125000012019882
+  },
+  "rerank": {
+    "median_ms": 1127.7512917295098,
+    "p95_ms": 1636.805637832731,
+    "pairs_per_question": 37.138678223185266,
+    "total_s": 1050.883386832662,
+    "device": "mps",
+    "source": "rerank_val_metadata.json"
+  },
+  "mmr": {
+    "n": 200,
+    "median_ms": 0.18172899990531732,
+    "p95_ms": 0.21948094994286294
+  },
+  "llm": {
+    "scope": "entire response cache (all splits)",
+    "by_tag": [
+      {
+        "tag": "",
+        "model": "claude-haiku-5-5",
+        "mode": "sync",
+        "calls": 1,
+        "input_tokens": 18,
+        "output_tokens": 4,
+        "cost_usd": 3.7999999999999996e-06,
+        "avg_input_tokens": 18.0,
+        "avg_output_tokens": 4.0
+      },
+      {
+        "tag": "answer-generation",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 4557,
+        "input_tokens": 5790245,
+        "output_tokens": 782700,
+        "cost_usd": 0.48518724999999924,
+        "avg_input_tokens": 1270.6265086679832,
+        "avg_output_tokens": 171.7577353522054
+      },
+      {
+        "tag": "answer-generation-retry",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 3068,
+        "input_tokens": 3915416,
+        "output_tokens": 480005,
+        "cost_usd": 0.31577204999999947,
+        "avg_input_tokens": 1276.2112125162973,
+        "avg_output_tokens": 156.45534550195566
+      },
+      {
+        "tag": "answer-generation-retry2",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 306,
+        "input_tokens": 387869,
+        "output_tokens": 77800,
+        "cost_usd": 0.03884345000000001,
+        "avg_input_tokens": 1267.545751633987,
+        "avg_output_tokens": 254.2483660130719
+      },
+      {
+        "tag": "aspect-selection",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 923,
+        "input_tokens": 3673155,
+        "output_tokens": 88606,
+        "cost_usd": 0.20580925000000005,
+        "avg_input_tokens": 3979.5828819068256,
+        "avg_output_tokens": 95.99783315276272
+      },
+      {
+        "tag": "aspect-selection-retry",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 1,
+        "input_tokens": 4043,
+        "output_tokens": 109,
+        "cost_usd": 0.0002294,
+        "avg_input_tokens": 4043.0,
+        "avg_output_tokens": 109.0
+      },
+      {
+        "tag": "aspect-tune-candidate10",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 300,
+        "input_tokens": 691456,
+        "output_tokens": 28095,
+        "cost_usd": 0.041596549999999996,
+        "avg_input_tokens": 2304.8533333333335,
+        "avg_output_tokens": 93.65
+      },
+      {
+        "tag": "aspect-tune-candidate20",
+        "model": "claude-haiku-5-5",
+        "mode": "batch",
+        "calls": 299,
+        "input_tokens": 1201893,
+        "output_tokens": 28873,
+        "cost_usd": 0.06731290000000008,
+        "avg_input_tokens": 4019.7090301003345,
+        "avg_output_tokens": 96.56521739130434
+      }
+    ],
+    "total_calls": 9455,
+    "total_cost_usd": 1.1547546499999988
+  }
+}

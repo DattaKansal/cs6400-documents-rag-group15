@@ -13,7 +13,7 @@ from src.llm.client import LLMClient, response_text
 from src.llm.prompts import ASPECT_SELECTION_SYSTEM, aspect_selection_prompt
 from src.paths import RESULTS, RUNS, chunks_path, questions_path
 from src.retrieval.base import load_questions
-from src.selection.aspect import parse_aspect_selection
+from src.selection.aspect import assemble_selection, parse_aspect_selection
 
 LARGE_RUN_LIMIT = 200
 
@@ -101,8 +101,7 @@ def run_aspect_selection(*, split: str, candidate_k: int = 10, k: int = 5,
         rows, details = [], []
         for question, ids, selection in zip(questions, candidate_ids, parsed, strict=True):
             assert selection is not None
-            chosen = [ids[index - 1] for index in selection["selected"]]
-            chosen += [cid for cid in ids if cid not in chosen][:k - len(chosen)]
+            chosen = assemble_selection(selection["selected"], ids, k)
             rows.append({"question_id": question["question_id"], "ranked": chosen,
                          "scores": [float(k - i) for i in range(len(chosen))]})
             details.append({"question_id": question["question_id"], **selection,
@@ -117,8 +116,8 @@ def run_aspect_selection(*, split: str, candidate_k: int = 10, k: int = 5,
                    "retry_questions": len(retry_indices),
                    "fallback_questions": sum(bool(row.get("fallback")) for row in parsed),
                    "llm_stats": llm.stats, "questions": details}
-        if split == "val":
-            rerank_path = RESULTS / "rerank_val.json"
+        rerank_path = RESULTS / f"rerank_{split}.json"
+        if split != "tune" and rerank_path.exists():
             rerank_metrics = json.loads(rerank_path.read_text())
             payload["paired_bootstrap_vs_rerank"] = compare_results(
                 {"rerank": rerank_metrics, "aspect": evaluated}, questions,
@@ -140,7 +139,7 @@ def run_aspect_selection(*, split: str, candidate_k: int = 10, k: int = 5,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["tune", "val"], default="val")
+    parser.add_argument("--split", choices=["tune", "val", "test"], default="val")
     parser.add_argument("--candidate-k", type=int, default=10)
     parser.add_argument("-k", type=int, default=5, help="final evidence budget")
     parser.add_argument("--run", type=Path, help="source ranking; defaults to rerank_<split>")

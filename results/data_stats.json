@@ -55,5 +55,31 @@
       "abstractive": 271,
       "boolean": 110
     }
+  },
+  "test": {
+    "split": "test",
+    "papers": 416,
+    "chunks": 22695,
+    "paragraph_chunks": 19817,
+    "caption_chunks": 2878,
+    "evidence_strings": 5522,
+    "evidence_mapping": {
+      "exact": 5522,
+      "heading_skipped": 222
+    },
+    "evidence_mapping_rate": 1.0,
+    "questions_total": 1451,
+    "annotations_kept": 3107,
+    "annotations_unanswerable": 366,
+    "annotations_no_evidence": 81,
+    "questions_excluded": 100,
+    "questions_eval": 1351,
+    "questions_single": 1110,
+    "questions_multi": 241,
+    "answer_types": {
+      "extractive": 773,
+      "abstractive": 370,
+      "boolean": 208
+    }
   }
 }

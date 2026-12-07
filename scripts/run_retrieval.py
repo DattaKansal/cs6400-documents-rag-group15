@@ -24,7 +24,7 @@ TUNED_BM25_B = 0.4
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--system", required=True, choices=["bm25", "dense"])
-    ap.add_argument("--split", default="val", choices=["val", "tune", "train"])
+    ap.add_argument("--split", default="val", choices=["val", "tune", "train", "test"])
     ap.add_argument("-k", type=int, default=50, help="Number of chunks to retrieve per question")
     ap.add_argument("--k1", type=float, default=TUNED_BM25_K1, help="BM25 k1 parameter")
     ap.add_argument("--b", type=float, default=TUNED_BM25_B, help="BM25 b parameter")

@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "runs/dense_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 2,
+    "misses": 1567,
+    "cost_usd": 0.1484563499999999
+  },
+  "answer_retries": 576,
+  "answer_second_retries": 70,
+  "answer_text_fallbacks": 51
+}

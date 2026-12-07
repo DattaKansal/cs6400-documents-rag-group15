@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lllrrr}
+\hline
+Comparison & Subset & Metric & $\Delta$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+Hybrid (RRF) - BM25 & overall & CR@5 & +0.075 & [+0.052, +0.101] & 0.027 \\
+Hybrid (RRF) - BM25 & overall & R@5 & +0.081 & [+0.059, +0.105] & 0.027 \\
+Hybrid (RRF) - BM25 & overall & MRR & +0.079 & [+0.062, +0.095] & 0.027 \\
+Hybrid (RRF) - BM25 & single & CR@5 & +0.078 & [+0.050, +0.106] & 0.027 \\
+Hybrid (RRF) - BM25 & single & R@5 & +0.078 & [+0.051, +0.106] & 0.027 \\
+Hybrid (RRF) - BM25 & single & MRR & +0.072 & [+0.054, +0.092] & 0.027 \\
+Hybrid (RRF) - BM25 & multi & CR@5 & +0.062 & [+0.029, +0.104] & 0.044 \\
+Hybrid (RRF) - BM25 & multi & R@5 & +0.096 & [+0.065, +0.129] & 0.027 \\
+Hybrid (RRF) - BM25 & multi & MRR & +0.109 & [+0.069, +0.146] & 0.027 \\
+Hybrid (RRF) - Dense (MiniLM) & overall & CR@5 & +0.022 & [-0.001, +0.045] & 0.427 \\
+Hybrid (RRF) - Dense (MiniLM) & overall & R@5 & +0.028 & [+0.006, +0.049] & 0.144 \\
+Hybrid (RRF) - Dense (MiniLM) & overall & MRR & +0.037 & [+0.019, +0.054] & 0.027 \\
+Hybrid (RRF) - Dense (MiniLM) & single & CR@5 & +0.031 & [+0.003, +0.056] & 0.288 \\
+Hybrid (RRF) - Dense (MiniLM) & single & R@5 & +0.035 & [+0.009, +0.061] & 0.100 \\
+Hybrid (RRF) - Dense (MiniLM) & single & MRR & +0.052 & [+0.034, +0.071] & 0.027 \\
+Hybrid (RRF) - Dense (MiniLM) & multi & CR@5 & -0.017 & [-0.062, +0.025] & 0.997 \\
+Hybrid (RRF) - Dense (MiniLM) & multi & R@5 & -0.007 & [-0.043, +0.030] & 0.997 \\
+Hybrid (RRF) - Dense (MiniLM) & multi & MRR & -0.034 & [-0.074, +0.007] & 0.514 \\
+RRF + BGE - Hybrid (RRF) & overall & CR@5 & +0.110 & [+0.084, +0.135] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & overall & R@5 & +0.110 & [+0.086, +0.132] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & overall & MRR & +0.106 & [+0.087, +0.126] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & single & CR@5 & +0.128 & [+0.099, +0.156] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & single & R@5 & +0.126 & [+0.099, +0.152] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & single & MRR & +0.123 & [+0.101, +0.144] & 0.027 \\
+RRF + BGE - Hybrid (RRF) & multi & CR@5 & +0.029 & [-0.017, +0.075] & 0.835 \\
+RRF + BGE - Hybrid (RRF) & multi & R@5 & +0.035 & [-0.004, +0.069] & 0.427 \\
+RRF + BGE - Hybrid (RRF) & multi & MRR & +0.028 & [-0.012, +0.072] & 0.835 \\
+\hline
+\end{tabular}
+\caption{Paired bootstrap (1,000 resamples, seed 6400; question units). Differences are candidate minus baseline. Percentile intervals are unadjusted; two-sided null-centered $p$-values use Holm correction over all 27 hypotheses.}
+\label{tab:retrieval-bootstrap}
+\end{table*}

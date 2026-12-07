@@ -1,0 +1,16 @@
+{
+  "system": "answer_generation",
+  "split": "val",
+  "source_run": "runs/bm25_val.jsonl",
+  "n_questions": 923,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 8,
+    "misses": 1584,
+    "cost_usd": 0.18054159999999989
+  },
+  "answer_retries": 596,
+  "answer_second_retries": 73,
+  "answer_text_fallbacks": 51
+}

@@ -1,0 +1,29 @@
+{
+  "predictions": "results/answers_gap_fill_val.jsonl",
+  "split": "val",
+  "n_questions": 923,
+  "official": {
+    "Answer F1": 0.2794233194770393,
+    "Answer F1 by type": {
+      "extractive": 0.32466061692791953,
+      "abstractive": 0.2252082377481157,
+      "boolean": 0.057369642342803444,
+      "none": 0.5173074513483371
+    },
+    "Evidence F1": 0.4576091357781499,
+    "Missing predictions": 0
+  },
+  "ours": {
+    "answer_f1": 0.2794233194770393,
+    "answer_f1_by_type": {
+      "extractive": 0.32466061692791953,
+      "abstractive": 0.2252082377481157,
+      "boolean": 0.057369642342803444,
+      "none": 0.5173074513483371
+    },
+    "n": 923,
+    "missing_predictions": 0
+  },
+  "answer_f1_abs_diff": 0.0,
+  "match": true
+}

@@ -16,7 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--predictions", type=Path, nargs="+", required=True,
                         help="one or more answer JSONL files; multiple files produce a per-system report")
-    parser.add_argument("--split", choices=["train", "tune", "val"], default="val")
+    parser.add_argument("--split", choices=["train", "tune", "val", "test"], default="val")
     parser.add_argument("--partial", action="store_true",
                         help="score only predicted question IDs (for smoke tests)")
     parser.add_argument("--out", type=Path)

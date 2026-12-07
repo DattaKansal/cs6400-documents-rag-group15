@@ -1,0 +1,14 @@
+{
+  "system": "hybrid",
+  "split": "test",
+  "n_questions": 1351,
+  "candidate_depth_per_source": 30,
+  "rrf_k": 60,
+  "ranking_limit": 50,
+  "source_runs": [
+    "runs/bm25_test.jsonl",
+    "runs/dense_test.jsonl"
+  ],
+  "candidate_pairs": 50778,
+  "elapsed_seconds": 0.18881866696756333
+}

@@ -15,7 +15,8 @@ from rapidfuzz import fuzz, process
 
 from src.paths import DATA_RAW
 
-RAW_FILES = {"train": "qasper-train-v0.3.json", "val": "qasper-dev-v0.3.json"}
+RAW_FILES = {"train": "qasper-train-v0.3.json", "val": "qasper-dev-v0.3.json",
+             "test": "qasper-test-v0.3.json"}
 FLOAT_PREFIX = "FLOAT SELECTED:"
 FUZZY_THRESHOLD = 90
 CAPTION_SECTION = "Figures and Tables"

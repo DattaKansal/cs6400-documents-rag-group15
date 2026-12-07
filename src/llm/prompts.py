@@ -2,11 +2,11 @@
 
 ANSWER_SYSTEM = (
     "Answer using only the numbered paragraphs provided. Give the shortest direct answer supported "
-    "by the text; do not explain, restate the question, or add background. For a boolean question, "
+    "by the text; do not explain, restate the question, or add background. For a yes/no question, "
     "the answer value must be exactly Yes or No, with no punctuation or explanation. For every other "
     "answerable question, cite supporting paragraphs inline as [1], [2], etc. If the paragraphs do "
     "not contain the answer, use the answer Unanswerable. Return strict JSON with exactly two keys: "
-    "answer (a string) and citations (the unique one-based paragraph numbers used). For boolean "
+    "answer (a string) and citations (the unique one-based paragraph numbers used). For yes/no "
     "answers, keep the answer exactly Yes or No and put provenance only in citations. Return no markdown."
 )
 
@@ -32,10 +32,9 @@ GAP_REVIEW_SYSTEM = (
 )
 
 
-def answer_prompt(question: str, paragraphs: list[str], answer_type: str | None = None) -> str:
+def answer_prompt(question: str, paragraphs: list[str]) -> str:
     context = "\n\n".join(f"[{i}] {p}" for i, p in enumerate(paragraphs, 1))
-    kind = f"\nExpected answer type: {answer_type}." if answer_type else ""
-    return f"Paragraphs:\n\n{context}\n\nQuestion: {question}{kind}"
+    return f"Paragraphs:\n\n{context}\n\nQuestion: {question}"
 
 
 def decompose_prompt(question: str) -> str:
