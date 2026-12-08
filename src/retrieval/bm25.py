@@ -40,8 +40,9 @@ class BM25Retriever:
             self.index_by_paper[paper_id] = BM25Okapi(tokenized, k1=k1, b=b)
 
     @classmethod
-    def from_split(cls, split: str, k1: float = 1.5, b: float = 0.75) -> BM25Retriever:
-        chunks = load_chunks_by_paper(split)
+    def from_split(cls, split: str, k1: float = 1.5, b: float = 0.75,
+                   dataset: str = "qasper") -> BM25Retriever:
+        chunks = load_chunks_by_paper(split, dataset)
         return cls(chunks, k1=k1, b=b)
 
     def set_params(self, k1: float, b: float) -> None:

@@ -1,0 +1,15 @@
+{
+  "system": "hybrid",
+  "dataset": "musique",
+  "split": "val",
+  "n_questions": 1000,
+  "candidate_depth_per_source": 30,
+  "rrf_k": 60,
+  "ranking_limit": 50,
+  "source_runs": [
+    "runs/bm25_musique_val.jsonl",
+    "runs/dense_musique_val.jsonl"
+  ],
+  "candidate_pairs": 53191,
+  "elapsed_seconds": 0.11932891700416803
+}

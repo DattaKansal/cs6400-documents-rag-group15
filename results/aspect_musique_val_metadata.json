@@ -1,0 +1,19 @@
+{
+  "system": "aspect",
+  "dataset": "musique",
+  "split": "val",
+  "design": {
+    "candidate_k": 20,
+    "final_k": 5,
+    "source_run": "/Users/anishlodh/Documents/GitHub/cs6400-documents-rag-group15/runs/rerank_musique_val.jsonl",
+    "mode": "batch"
+  },
+  "n_questions": 1000,
+  "retry_questions": 13,
+  "fallback_questions": 2,
+  "llm_stats": {
+    "hits": 0,
+    "misses": 1013,
+    "cost_usd": 0.33222719999999967
+  }
+}

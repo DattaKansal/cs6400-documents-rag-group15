@@ -1,0 +1,54 @@
+{
+  "dataset": "musique",
+  "split": "val",
+  "systems": {
+    "answers_musique_rerank_val": {
+      "n": 1000,
+      "answer_em": 0.152,
+      "answer_f1": 0.21955005132760505,
+      "missing_predictions": 0,
+      "by_hop": {
+        "2": {
+          "n": 518,
+          "answer_em": 0.2084942084942085,
+          "answer_f1": 0.294818666058395
+        },
+        "3": {
+          "n": 314,
+          "answer_em": 0.1178343949044586,
+          "answer_f1": 0.18487965701928982
+        },
+        "4": {
+          "n": 168,
+          "answer_em": 0.041666666666666664,
+          "answer_f1": 0.05227244050773463
+        }
+      },
+      "partial": false
+    },
+    "answers_musique_aspect_val": {
+      "n": 1000,
+      "answer_em": 0.213,
+      "answer_f1": 0.3065746179721448,
+      "missing_predictions": 0,
+      "by_hop": {
+        "2": {
+          "n": 518,
+          "answer_em": 0.2702702702702703,
+          "answer_f1": 0.3772252049029821
+        },
+        "3": {
+          "n": 314,
+          "answer_em": 0.18152866242038215,
+          "answer_f1": 0.2821805595855758
+        },
+        "4": {
+          "n": 168,
+          "answer_em": 0.09523809523809523,
+          "answer_f1": 0.13432896501505523
+        }
+      },
+      "partial": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "qasper",
+  "split": "test",
+  "source_run": "runs/bm25_test.jsonl",
+  "n_questions": 1351,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 1,
+    "misses": 1633,
+    "cost_usd": 0.18514125000000003
+  },
+  "answer_local_repairs": 685,
+  "answer_retries": 171,
+  "answer_second_retries": 112,
+  "answer_text_fallbacks": 95
+}

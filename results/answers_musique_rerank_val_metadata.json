@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "musique",
+  "split": "val",
+  "source_run": "runs/rerank_musique_val.jsonl",
+  "n_questions": 1000,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 1000,
+    "misses": 1055,
+    "cost_usd": 0.13954424999999998
+  },
+  "answer_local_repairs": 292,
+  "answer_retries": 548,
+  "answer_second_retries": 507,
+  "answer_text_fallbacks": 482
+}

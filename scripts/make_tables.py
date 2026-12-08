@@ -8,7 +8,15 @@ from pathlib import Path
 from src.eval.metrics import KS
 from src.paths import RESULTS
 
-LABELS = {"bm25": "BM25", "dense": "Dense (MiniLM)", "hybrid": "Hybrid (RRF)", "rerank": "RRF + BGE"}
+LABELS = {
+    "bm25": "BM25",
+    "dense": "Dense (MiniLM)",
+    "hybrid": "Hybrid (RRF)",
+    "rerank": "RRF + BGE",
+    "mmr": "MMR",
+    "aspect": "Aspect selection",
+    "gap_fill": "Gap-fill",
+}
 COLUMNS = [("complete_recall@5", "CR@5"), ("complete_recall@10", "CR@10"),
            ("recall@5", "R@5"), ("recall@10", "R@10"),
            ("precision@5", "P@5"), ("hit@5", "Hit@5"), ("mrr", "MRR")]
@@ -16,6 +24,7 @@ COLUMNS = [("complete_recall@5", "CR@5"), ("complete_recall@10", "CR@10"),
 
 def load_results(results_dir: Path, systems: list[str], split: str) -> dict[str, dict]:
     results = {s: json.loads((results_dir / f"{s}_{split}.json").read_text()) for s in systems}
+    results = {system: result.get("metrics", result) for system, result in results.items()}
     first = results[systems[0]]
     for system, result in results.items():
         if (result["n"] != first["n"] or result["n"]["missing_from_run"] or
@@ -109,10 +118,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", default="val", choices=["val", "tune", "train", "test"])
     parser.add_argument("--results-dir", type=Path, default=RESULTS)
-    parser.add_argument("--systems", nargs="+", choices=list(LABELS), default=list(LABELS))
+    parser.add_argument("--systems", nargs="+", choices=list(LABELS))
     parser.add_argument("--out-dir", type=Path)
     args = parser.parse_args()
-    results = load_results(args.results_dir, args.systems, args.split)
+    systems = args.systems or [
+        name for name in LABELS if (args.results_dir / f"{name}_{args.split}.json").exists()
+    ]
+    if not systems:
+        parser.error(f"no retrieval results found for split {args.split}")
+    results = load_results(args.results_dir, systems, args.split)
     out = args.out_dir or args.results_dir
     out.mkdir(parents=True, exist_ok=True)
     (out / f"retrieval_{args.split}.tex").write_text(make_latex_table(results, args.split))

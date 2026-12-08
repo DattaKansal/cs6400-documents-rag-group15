@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "musique",
+  "split": "val",
+  "source_run": "runs/aspect_musique_val.jsonl",
+  "n_questions": 1000,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 707,
+    "misses": 1176,
+    "cost_usd": 0.16681440000000014
+  },
+  "answer_local_repairs": 401,
+  "answer_retries": 462,
+  "answer_second_retries": 421,
+  "answer_text_fallbacks": 402
+}

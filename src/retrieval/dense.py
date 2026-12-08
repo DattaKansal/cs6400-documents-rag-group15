@@ -144,9 +144,11 @@ class DenseRetriever:
         model_name: str = DEFAULT_MODEL_NAME,
         device: str | None = None,
         batch_size: int = 64,
+        dataset: str = "qasper",
     ) -> DenseRetriever:
-        chunks = load_chunks_by_paper(split)
-        index_path = INDEXES / f"dense_{split}.npz"
+        chunks = load_chunks_by_paper(split, dataset)
+        suffix = split if dataset == "qasper" else f"{dataset}_{split}"
+        index_path = INDEXES / f"dense_{suffix}.npz"
         return cls(
             chunks,
             model_name=model_name,

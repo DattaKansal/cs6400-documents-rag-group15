@@ -1,0 +1,19 @@
+{
+  "system": "aspect",
+  "dataset": "qasper",
+  "split": "test",
+  "design": {
+    "candidate_k": 20,
+    "final_k": 5,
+    "source_run": "runs/rerank_test.jsonl",
+    "mode": "batch"
+  },
+  "n_questions": 1351,
+  "retry_questions": 1,
+  "fallback_questions": 0,
+  "llm_stats": {
+    "hits": 0,
+    "misses": 1352,
+    "cost_usd": 0.29535909999999976
+  }
+}

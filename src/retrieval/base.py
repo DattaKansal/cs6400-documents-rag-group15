@@ -16,15 +16,15 @@ class Retriever(Protocol):
         ...
 
 
-def load_chunks_by_paper(split: str) -> dict[str, list[dict]]:
+def load_chunks_by_paper(split: str, dataset: str = "qasper") -> dict[str, list[dict]]:
     by_paper: dict[str, list[dict]] = defaultdict(list)
-    for c in read_jsonl(chunks_path(split)):
+    for c in read_jsonl(chunks_path(split, dataset)):
         by_paper[c["paper_id"]].append(c)
     return dict(by_paper)
 
 
-def load_questions(split: str) -> list[dict]:
-    return list(read_jsonl(questions_path(split)))
+def load_questions(split: str, dataset: str = "qasper") -> list[dict]:
+    return list(read_jsonl(questions_path(split, dataset)))
 
 
 def run_retriever(retriever: Retriever, questions: list[dict], k: int = 50) -> list[dict]:
