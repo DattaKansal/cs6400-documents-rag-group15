@@ -97,3 +97,8 @@ We reuse these components through their public interfaces:
 | QASPER official evaluator (`qasper_evaluator.py`) | downloaded with the test release and run unmodified by `scripts/check_official_f1.py`; not committed | Dasigi et al. (2021) |
 
 Datasets: QASPER v0.3 (Dasigi et al., 2021) and MuSiQue-Ans v1.0 (Trivedi et al., 2022), both CC BY 4.0. Algorithms we implemented from the literature: reciprocal rank fusion (Cormack et al., 2009), maximal marginal relevance (Carbonell & Goldstein, 1998), aspect-based diversification (Santos et al., 2010), and single-step iterative retrieval inspired by IRCoT (Trivedi et al., 2023). Full citations are in the report.
+
+## AI usage
+ChatGPT and Claude Code assisted with coding and testing and with verifying the report.
+
+The team designed the method and experiments, reviewed all AI-assisted code through pull requests, and checked it with the unit tests. Our Answer F1 implementation matches QASPER's official evaluator exactly. Every number in the report was cross-checked against the committed result files in `results/`.
