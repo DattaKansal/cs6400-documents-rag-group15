@@ -112,3 +112,16 @@ def recover_cited_answer_text(text: str, n_paragraphs: int) -> dict:
 def strip_inline_citations(answer: str) -> str:
     """Remove paragraph markers before official answer-F1 scoring."""
     return re.sub(r"\s*\[\d+\]", "", answer).strip()
+
+
+def answer_for_scoring(answer: str) -> str:
+    """Answer text for F1 scoring: unwrap a stored JSON response, then drop citation markers."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", answer.strip())
+    if text.startswith("{"):
+        try:
+            answer = str(json.loads(text)["answer"])
+        except (json.JSONDecodeError, KeyError, TypeError):
+            match = re.search(r'"answer"\s*:\s*"((?:[^"\\]|\\.)*)"', text)
+            if match:
+                answer = json.loads(f'"{match.group(1)}"')
+    return strip_inline_citations(answer)

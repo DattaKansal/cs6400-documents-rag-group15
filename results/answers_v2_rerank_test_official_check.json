@@ -3,23 +3,23 @@
   "split": "test",
   "n_questions": 1351,
   "official": {
-    "Answer F1": 0.48304444755526,
+    "Answer F1": 0.48918067500903,
     "Answer F1 by type": {
       "extractive": 0.4674873952615277,
-      "abstractive": 0.27479351130560065,
+      "abstractive": 0.2770434237074648,
       "boolean": 0.8140350877192982,
-      "none": 0.776984126984127
+      "none": 0.873015873015873
     },
     "Evidence F1": 0.5272619856715495,
     "Missing predictions": 0
   },
   "ours": {
-    "answer_f1": 0.48304444755526,
+    "answer_f1": 0.48918067500903,
     "answer_f1_by_type": {
       "extractive": 0.4674873952615277,
-      "abstractive": 0.27479351130560065,
+      "abstractive": 0.2770434237074648,
       "boolean": 0.8140350877192982,
-      "none": 0.776984126984127
+      "none": 0.873015873015873
     },
     "n": 1351,
     "missing_predictions": 0

@@ -1,0 +1,70 @@
+{
+  "split": "test",
+  "aspect_candidate_depth": 20,
+  "qasper_evidence_failures": {
+    "overall": {
+      "n": 1351,
+      "aspect_complete_recall@5": 0.7801628423390081,
+      "ceiling_top20": 0.8697261287934863,
+      "ceiling_pool": 0.9467061435973353,
+      "in_top20_not_selected": 0.08956328645447817,
+      "retrieved_below_top20": 0.076980014803849,
+      "not_in_pool": 0.05329385640266471
+    },
+    "single": {
+      "n": 1110,
+      "aspect_complete_recall@5": 0.8603603603603603,
+      "ceiling_top20": 0.9288288288288288,
+      "ceiling_pool": 0.981081081081081,
+      "in_top20_not_selected": 0.06846846846846846,
+      "retrieved_below_top20": 0.05225225225225225,
+      "not_in_pool": 0.018918918918918948
+    },
+    "multi": {
+      "n": 241,
+      "aspect_complete_recall@5": 0.4107883817427386,
+      "ceiling_top20": 0.5975103734439834,
+      "ceiling_pool": 0.7883817427385892,
+      "in_top20_not_selected": 0.18672199170124482,
+      "retrieved_below_top20": 0.1908713692946058,
+      "not_in_pool": 0.2116182572614108
+    }
+  },
+  "abstention": {
+    "answers_v2_bm25_test": {
+      "n": 1351,
+      "abstained": 319,
+      "rate": 0.23612139156180606
+    },
+    "answers_v2_dense_test": {
+      "n": 1351,
+      "abstained": 334,
+      "rate": 0.2472242783123612
+    },
+    "answers_v2_hybrid_test": {
+      "n": 1351,
+      "abstained": 260,
+      "rate": 0.19245003700962252
+    },
+    "answers_v2_rerank_test": {
+      "n": 1351,
+      "abstained": 176,
+      "rate": 0.13027387120651368
+    },
+    "answers_v2_aspect_test": {
+      "n": 1351,
+      "abstained": 122,
+      "rate": 0.09030347890451518
+    },
+    "answers_musique_rerank_val": {
+      "n": 1000,
+      "abstained": 626,
+      "rate": 0.626
+    },
+    "answers_musique_aspect_val": {
+      "n": 1000,
+      "abstained": 481,
+      "rate": 0.481
+    }
+  }
+}

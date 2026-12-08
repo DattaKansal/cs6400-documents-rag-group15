@@ -1,8 +1,10 @@
 PY ?= .venv/bin/python
 SPLIT ?= val
+ASPECT_DEPTH ?= 20
+MUSIQUE_ANSWER_SYSTEMS ?= rerank aspect
 ANSWER_SYSTEMS ?= rerank mmr gap_fill bm25 dense hybrid aspect
 
-.PHONY: setup data data-musique test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report tune-mmr mmr mmr-analysis aspect-pilot tune-aspect aspect gap-fill answers answers-all answer-eval answer-eval-all retrieval-runs official-check efficiency musique-retrieval musique-aspect musique-answers musique-answer-eval musique-analysis musique-dry-run
+.PHONY: setup data data-musique test sanity cost llm-usage tune-bm25 bm25 dense baselines disagreements hybrid rerank bootstrap tables retrieval-report tune-mmr mmr mmr-analysis aspect-pilot tune-aspect aspect gap-fill answers answers-all answer-eval answer-eval-all retrieval-runs official-check efficiency musique-retrieval musique-aspect musique-answers musique-answer-eval musique-analysis musique-dry-run error-analysis
 
 setup:
 	python3 -m venv .venv
@@ -96,7 +98,7 @@ tune-aspect:
 	$(PY) -m scripts.tune_aspect $(ASPECT_ARGS)
 
 aspect:
-	$(PY) -m scripts.run_aspect_selection --split $(SPLIT) $(ASPECT_ARGS)
+	$(PY) -m scripts.run_aspect_selection --split $(SPLIT) --candidate-k $(ASPECT_DEPTH) $(ASPECT_ARGS)
 
 # Post-milestone LLM pipeline. Both stages use the Batch API and exact-request cache.
 gap-fill:
@@ -116,6 +118,9 @@ answers-all:
 
 answer-eval-all:
 	$(PY) -m scripts.evaluate_answers --split $(SPLIT) --predictions $(foreach s,$(ANSWER_SYSTEMS),results/answers_v2_$(s)_$(SPLIT).jsonl)
+
+error-analysis:
+	$(PY) -m scripts.analyze_errors
 
 official-check:
 	$(PY) -m scripts.check_official_f1 --split $(SPLIT) --predictions results/answers_v2_rerank_$(SPLIT).jsonl
@@ -139,10 +144,10 @@ musique-retrieval:
 	$(PY) -m scripts.evaluate --dataset musique --run runs/mmr_musique_val.jsonl --split val
 
 musique-aspect:
-	$(PY) -m scripts.run_aspect_selection --dataset musique --split val --candidate-k 20 $(ASPECT_ARGS)
+	$(PY) -m scripts.run_aspect_selection --dataset musique --split val --candidate-k $(ASPECT_DEPTH) $(ASPECT_ARGS)
 
 musique-answers:
-	for s in bm25 dense hybrid rerank aspect; do \
+	for s in $(MUSIQUE_ANSWER_SYSTEMS); do \
 		$(PY) -m scripts.generate_answers --dataset musique --split val \
 			--run runs/$${s}_musique_val.jsonl --out results/answers_musique_$${s}_val.jsonl \
 			$(ANSWERS_ARGS) || exit 1; \
@@ -150,7 +155,7 @@ musique-answers:
 
 musique-answer-eval:
 	$(PY) -m scripts.evaluate_answers --dataset musique --split val \
-		--predictions $(foreach s,bm25 dense hybrid rerank aspect,results/answers_musique_$(s)_val.jsonl)
+		--predictions $(foreach s,$(MUSIQUE_ANSWER_SYSTEMS),results/answers_musique_$(s)_val.jsonl)
 
 musique-analysis:
 	$(PY) -m scripts.analyze_musique_results

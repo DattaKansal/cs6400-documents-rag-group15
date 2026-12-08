@@ -3,7 +3,7 @@ import inspect
 
 import pytest
 
-from src.llm.parsing import parse_cited_answer, recover_cited_answer_text
+from src.llm.parsing import answer_for_scoring, parse_cited_answer, recover_cited_answer_text
 from src.llm.prompts import answer_prompt
 
 
@@ -37,3 +37,13 @@ def test_recovery_reduces_bare_yes_no():
 def test_answer_prompt_takes_no_gold_answer_type():
     assert list(inspect.signature(answer_prompt).parameters) == ["question", "paragraphs"]
     assert "answer type" not in answer_prompt("Is it open source?", ["Text."]).lower()
+
+
+@pytest.mark.parametrize("stored, expected", [
+    ('{"answer": "Unanswerable", "citations": []}', "Unanswerable"),
+    ('```json\n{"answer": "220 dialogs [1]", "citations": [1]}\n```', "220 dialogs"),
+    ('{"answer":"Yes","citations":[2], "note": ', "Yes"),
+    ("BERT, BERT-Joint [1][2]", "BERT, BERT-Joint"),
+])
+def test_answer_for_scoring_unwraps_stored_json(stored, expected):
+    assert answer_for_scoring(stored) == expected
