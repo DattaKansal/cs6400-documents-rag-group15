@@ -14,7 +14,7 @@ from pathlib import Path
 from src.data.qasper import load_raw
 from src.eval.answers import evaluate_answers, references_from_raw
 from src.io_utils import read_jsonl, write_jsonl
-from src.llm.parsing import strip_inline_citations
+from src.llm.parsing import answer_for_scoring
 from src.paths import DATA_RAW, RESULTS, questions_path
 
 EVALUATOR = DATA_RAW / "qasper_evaluator.py"
@@ -32,7 +32,7 @@ def main():
     qids = {q["question_id"] for q in read_jsonl(questions_path(args.split))}
     raw = load_raw(args.split)
     rows = [{"question_id": r["question_id"],
-             "predicted_answer": strip_inline_citations(r["predicted_answer"]),
+             "predicted_answer": answer_for_scoring(r["predicted_answer"]),
              "predicted_evidence": r["predicted_evidence"]}
             for r in read_jsonl(args.predictions) if r["question_id"] in qids]
     gold = {pid: {**paper, "qas": [qa for qa in paper["qas"] if qa["question_id"] in qids]}

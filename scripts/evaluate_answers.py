@@ -9,7 +9,7 @@ from src.data.qasper import load_raw
 from src.eval.answers import evaluate_answers, references_from_raw
 from src.eval.musique_answers import evaluate_musique_answers
 from src.io_utils import read_jsonl
-from src.llm.parsing import strip_inline_citations
+from src.llm.parsing import answer_for_scoring
 from src.paths import DATASETS, RESULTS, questions_path
 
 
@@ -35,7 +35,7 @@ def main():
             qid = row["question_id"]
             if qid in predictions:
                 raise ValueError(f"{path}: duplicate prediction for {qid}")
-            predictions[qid] = strip_inline_citations(row["predicted_answer"])
+            predictions[qid] = answer_for_scoring(row["predicted_answer"])
         if not set(predictions) <= qids:
             raise ValueError(f"{path}: predictions contain question IDs outside the requested split")
         evaluation_qids = set(predictions) if args.partial else qids
