@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "qasper",
+  "split": "test",
+  "source_run": "runs/rerank_test.jsonl",
+  "n_questions": 1351,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 0,
+    "misses": 1538,
+    "cost_usd": 0.16874275000000008
+  },
+  "answer_local_repairs": 802,
+  "answer_retries": 116,
+  "answer_second_retries": 71,
+  "answer_text_fallbacks": 49
+}

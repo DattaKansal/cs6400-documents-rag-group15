@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "qasper",
+  "split": "test",
+  "source_run": "runs/aspect_test.jsonl",
+  "n_questions": 1351,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 101,
+    "misses": 1393,
+    "cost_usd": 0.14996965000000015
+  },
+  "answer_local_repairs": 838,
+  "answer_retries": 89,
+  "answer_second_retries": 54,
+  "answer_text_fallbacks": 40
+}

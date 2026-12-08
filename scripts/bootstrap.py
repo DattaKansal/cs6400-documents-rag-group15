@@ -20,8 +20,11 @@ def main():
     args = parser.parse_args()
     names = ["bm25", "dense", "hybrid", "rerank"]
     aspect_path = args.results_dir / f"{artifact_stem('aspect', args.split, args.dataset)}.json"
-    if args.dataset == "musique" and aspect_path.exists():
+    if aspect_path.exists():
         names.append("aspect")
+    gap_fill_path = args.results_dir / f"{artifact_stem('gap_fill', args.split, args.dataset)}.json"
+    if gap_fill_path.exists():
+        names.append("gap_fill")
     results = {name: json.loads(
         (args.results_dir / f"{artifact_stem(name, args.split, args.dataset)}.json").read_text()
     ) for name in names}
@@ -30,6 +33,8 @@ def main():
         # Aspect result files wrap the standard evaluator payload under metrics.
         results["aspect"] = results["aspect"].get("metrics", results["aspect"])
         comparisons.append(("rerank", "aspect"))
+    if "gap_fill" in results:
+        comparisons.append(("rerank", "gap_fill"))
     result = compare_results(results, load_questions(args.split, args.dataset), comparisons,
                              n_resamples=args.resamples, seed=args.seed, unit=args.unit)
     suffix = "_paper" if args.unit == "paper" else ""

@@ -1,7 +1,11 @@
 """Known differences, pairing, reproducibility, clustering, and multiple tests."""
+import json
+import sys
+
 import numpy as np
 import pytest
 
+from scripts import bootstrap as bootstrap_script
 from src.eval.bootstrap import compare_results, holm_adjust, paired_bootstrap
 
 
@@ -45,6 +49,32 @@ def test_invalid_bootstrap_inputs(a, b, kwargs):
 
 def test_holm_known_values_and_original_order():
     assert holm_adjust([0.04, 0.01, 0.03]) == pytest.approx([0.06, 0.03, 0.06])
+
+
+def test_bootstrap_cli_includes_qasper_aspect_and_gap_fill_results(tmp_path, monkeypatch):
+    for name in ("bm25", "dense", "hybrid", "rerank"):
+        (tmp_path / f"{name}_test.json").write_text(json.dumps({}))
+    (tmp_path / "aspect_test.json").write_text(json.dumps({"metrics": {"per_question": {}}}))
+    (tmp_path / "gap_fill_test.json").write_text(json.dumps({"per_question": {}}))
+    captured = {}
+
+    def fake_compare_results(results, questions, comparisons, **kwargs):
+        captured["results"] = results
+        captured["comparisons"] = comparisons
+        return {"comparisons": []}
+
+    monkeypatch.setattr(bootstrap_script, "load_questions", lambda *args: [])
+    monkeypatch.setattr(bootstrap_script, "compare_results", fake_compare_results)
+    monkeypatch.setattr(sys, "argv", [
+        "bootstrap.py", "--split", "test", "--results-dir", str(tmp_path),
+    ])
+
+    bootstrap_script.main()
+
+    assert "aspect" in captured["results"]
+    assert ("rerank", "aspect") in captured["comparisons"]
+    assert "gap_fill" in captured["results"]
+    assert ("rerank", "gap_fill") in captured["comparisons"]
 
 
 def test_comparisons_align_by_id_and_reject_missing_scores():

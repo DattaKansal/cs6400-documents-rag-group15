@@ -1,0 +1,18 @@
+{
+  "system": "answer_generation",
+  "dataset": "qasper",
+  "split": "test",
+  "source_run": "runs/gap_fill_test.jsonl",
+  "n_questions": 1351,
+  "evidence_k": 5,
+  "llm_mode": "batch",
+  "llm_stats": {
+    "hits": 1520,
+    "misses": 23,
+    "cost_usd": 0.0025432
+  },
+  "answer_local_repairs": 802,
+  "answer_retries": 118,
+  "answer_second_retries": 74,
+  "answer_text_fallbacks": 51
+}

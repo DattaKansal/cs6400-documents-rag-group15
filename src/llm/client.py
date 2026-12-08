@@ -199,6 +199,25 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int, batch: bool = Fa
     return cost * BATCH_DISCOUNT if batch else cost
 
 
+def estimate_cost_upper_bound(requests: list[dict], batch: bool = True) -> float:
+    """Estimate spend from UTF-8 input bytes, a per-request overhead, and output limits."""
+    total = 0.0
+    for request in requests:
+        input_bytes = len(request.get("system", "").encode("utf-8")) + 256
+        messages = request["messages"]
+        if isinstance(messages, str):
+            input_bytes += len(messages.encode("utf-8"))
+        else:
+            input_bytes += sum(len(message["content"].encode("utf-8")) for message in messages)
+        total += cost_usd(
+            request.get("model", DEFAULT_MODEL),
+            input_bytes,
+            request.get("max_tokens", DEFAULT_MAX_TOKENS),
+            batch=batch,
+        )
+    return total
+
+
 def response_text(response: dict) -> str:
     """Concatenated text blocks (thinking blocks are skipped)."""
     return "".join(b["text"] for b in response["content"] if b["type"] == "text")

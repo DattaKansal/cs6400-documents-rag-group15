@@ -7,10 +7,22 @@ from pathlib import Path
 
 from src.eval.runs import load_run
 from src.io_utils import read_jsonl, write_jsonl
-from src.llm.client import LLMClient, response_text
+from src.llm.client import LLMClient, estimate_cost_upper_bound, response_text
 from src.llm.parsing import parse_cited_answer, recover_cited_answer_text
 from src.llm.prompts import ANSWER_SYSTEM, answer_prompt
 from src.paths import DATASETS, RESULTS, RUNS, artifact_stem, chunks_path, questions_path
+
+
+def _is_parseable_answer(response: dict, evidence_count: int) -> bool:
+    text = response_text(response)
+    try:
+        parse_cited_answer(text, evidence_count)
+    except ValueError:
+        try:
+            parse_cited_answer(text, evidence_count, repair_inline=True)
+        except ValueError:
+            return False
+    return True
 
 
 def main():
@@ -25,12 +37,15 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="count cache misses without calling the API")
     parser.add_argument("--allow-large-run", action="store_true",
                         help="after team budget approval, allow more than 200 uncached API requests")
+    parser.add_argument("--max-cost-usd", type=float, help="stop before requests exceed this spend cap")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.dataset == "musique" and args.split not in {"tune", "val"}:
         parser.error("MuSiQue supports tune and val splits")
     if args.k <= 0 or (args.limit is not None and args.limit <= 0):
         parser.error("k and limit must be positive")
+    if args.max_cost_usd is not None and args.max_cost_usd <= 0:
+        parser.error("max-cost-usd must be positive")
     default_system = "gap_fill" if args.dataset == "qasper" else "aspect"
     run_path = args.run or RUNS / f"{artifact_stem(default_system, args.split, args.dataset)}.jsonl"
     ranking = load_run(run_path)
@@ -49,10 +64,44 @@ def main():
     llm = LLMClient(offline=args.offline)
     usage_tag = "answer-generation" if args.dataset == "qasper" else f"{args.dataset}-answer-generation"
     built_requests = [llm.build_request(**request) for request in requests]
-    uncached = sum(llm._get(llm.cache_key(request)) is None for request in built_requests)
+    uncached_requests = []
+    retry_candidate_indices = []
+    for index, (request, built, ids) in enumerate(
+        zip(requests, built_requests, evidence, strict=True)
+    ):
+        cached = llm._get(llm.cache_key(built))
+        if cached is None:
+            uncached_requests.append(request)
+            retry_candidate_indices.append(index)
+        elif not _is_parseable_answer(cached, len(ids)):
+            retry_candidate_indices.append(index)
+    retry_requests = [
+        {**requests[index], "max_tokens": 2048} for index in retry_candidate_indices
+    ]
+    uncached_retry_requests = [
+        request for request in retry_requests
+        if llm._get(llm.cache_key(llm.build_request(**request))) is None
+    ]
+    second_retry_candidate_indices = []
+    for index, request in zip(retry_candidate_indices, retry_requests, strict=True):
+        cached = llm._get(llm.cache_key(llm.build_request(**request)))
+        if cached is None or not _is_parseable_answer(cached, len(evidence[index])):
+            second_retry_candidate_indices.append(index)
+    second_retry_requests = [
+        {**requests[index], "max_tokens": 4096} for index in second_retry_candidate_indices
+    ]
+    uncached_second_retry_requests = [
+        request for request in second_retry_requests
+        if llm._get(llm.cache_key(llm.build_request(**request))) is None
+    ]
+    uncached = len(uncached_requests)
+    worst_case_cost = sum(estimate_cost_upper_bound(requests, batch=not args.sync) for requests in (
+        uncached_requests, uncached_retry_requests, uncached_second_retry_requests
+    ))
     if args.dry_run:
         print(f"split={args.split} questions={len(requests)} source={run_path} "
-              f"cached={len(requests) - uncached} uncached={uncached}; no requests sent")
+              f"cached={len(requests) - uncached} uncached={uncached} "
+              f"worst_case_cost<=${worst_case_cost:.4f}; no requests sent")
         llm.db.close()
         return
     if uncached > 200 and not args.allow_large_run:
@@ -61,7 +110,15 @@ def main():
             f"{uncached} uncached requests exceed the 200-request safety limit. "
             "Coordinate with the team about the shared API budget, then rerun with --allow-large-run."
         )
+    if args.max_cost_usd is not None and worst_case_cost > args.max_cost_usd:
+        llm.db.close()
+        raise RuntimeError(
+            f"worst-case answer-generation spend ${worst_case_cost:.4f} exceeds the "
+            f"${args.max_cost_usd:.2f} cap; no requests sent"
+        )
     responses = llm.complete_many(requests, sync=args.sync, tag=usage_tag)
+    if args.max_cost_usd is not None and llm.stats["cost_usd"] > args.max_cost_usd:
+        raise RuntimeError(f"answer-generation spend ${llm.stats['cost_usd']:.4f} exceeded the cap")
     parsed_answers: list[dict | None] = []
     retry_indices = []
     locally_repaired_indices = []
@@ -79,9 +136,24 @@ def main():
                 retry_indices.append(index)
     if retry_indices:
         retry_requests = [{**requests[index], "max_tokens": 2048} for index in retry_indices]
+        uncached_retry_requests = [
+            request for request in retry_requests
+            if llm._get(llm.cache_key(llm.build_request(**request))) is None
+        ]
+        retry_cost_bound = estimate_cost_upper_bound(
+            uncached_retry_requests, batch=not args.sync
+        )
+        if (args.max_cost_usd is not None
+                and llm.stats["cost_usd"] + retry_cost_bound > args.max_cost_usd):
+            raise RuntimeError(
+                f"answer-generation retries could exceed the ${args.max_cost_usd:.2f} cap; "
+                "retry requests were not sent"
+            )
         retry_responses = llm.complete_many(
             retry_requests, sync=args.sync, tag=f"{usage_tag}-retry"
         )
+        if args.max_cost_usd is not None and llm.stats["cost_usd"] > args.max_cost_usd:
+            raise RuntimeError(f"answer-generation spend ${llm.stats['cost_usd']:.4f} exceeded the cap")
         second_retry_indices = []
         for index, response in zip(retry_indices, retry_responses, strict=True):
             try:
@@ -94,9 +166,24 @@ def main():
             second_retry_requests = [
                 {**requests[index], "max_tokens": 4096} for index in second_retry_indices
             ]
+            uncached_second_retry_requests = [
+                request for request in second_retry_requests
+                if llm._get(llm.cache_key(llm.build_request(**request))) is None
+            ]
+            second_retry_cost_bound = estimate_cost_upper_bound(
+                uncached_second_retry_requests, batch=not args.sync
+            )
+            if (args.max_cost_usd is not None
+                    and llm.stats["cost_usd"] + second_retry_cost_bound > args.max_cost_usd):
+                raise RuntimeError(
+                    f"second answer retries could exceed the ${args.max_cost_usd:.2f} cap; "
+                    "retry requests were not sent"
+                )
             second_retry_responses = llm.complete_many(
                 second_retry_requests, sync=args.sync, tag=f"{usage_tag}-retry2"
             )
+            if args.max_cost_usd is not None and llm.stats["cost_usd"] > args.max_cost_usd:
+                raise RuntimeError(f"answer-generation spend ${llm.stats['cost_usd']:.4f} exceeded the cap")
             fallback_indices = []
             for index, response in zip(
                 second_retry_indices, second_retry_responses, strict=True

@@ -22,3 +22,17 @@ def test_report_refuses_incomplete_evaluations(tmp_path):
     (tmp_path / "hybrid_val.json").write_text(json.dumps({**common, "per_question": {"other": {}}}))
     with pytest.raises(ValueError, match="same complete"):
         load_results(tmp_path, ["bm25", "hybrid"], "val")
+
+
+def test_load_results_unwraps_aspect_metrics(tmp_path):
+    import json
+
+    metrics = {"n": {"overall": 1, "single": 1, "multi": 0, "missing_from_run": 0},
+               "overall": {}, "single": {"mrr": 1}, "multi": {},
+               "per_question": {"q": {"mrr": 1}}}
+    (tmp_path / "rerank_test.json").write_text(json.dumps(metrics))
+    (tmp_path / "aspect_test.json").write_text(json.dumps({"metrics": metrics}))
+
+    results = load_results(tmp_path, ["rerank", "aspect"], "test")
+
+    assert results["aspect"] == metrics

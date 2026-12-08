@@ -7,7 +7,8 @@ from urllib.error import HTTPError
 
 import pytest
 
-from src.llm.client import CacheMiss, LLMClient, cost_usd, response_text, usage_summary
+from src.llm.client import (CacheMiss, LLMClient, cost_usd, estimate_cost_upper_bound,
+                            response_text, usage_summary)
 
 
 class FakeMessage:
@@ -98,6 +99,15 @@ def test_batch_skips_cached_and_keeps_order(llm):
     assert len(fake.messages.batches.submitted) == 2
     assert cost_usd("claude-haiku-5-5", 1000, 200, batch=True) == pytest.approx(
         cost_usd("claude-haiku-5-5", 1000, 200) / 2)
+
+
+def test_cost_upper_bound_accounts_for_input_bytes_and_output_limit():
+    request = {"system": "sys", "messages": "é", "max_tokens": 100}
+
+    estimate = estimate_cost_upper_bound([request])
+    expected = cost_usd("claude-haiku-5-5", 3 + 2 + 256, 100, batch=True)
+
+    assert estimate == pytest.approx(expected)
 
 
 def test_complete_many_dispatches_to_sync_or_batch(llm):

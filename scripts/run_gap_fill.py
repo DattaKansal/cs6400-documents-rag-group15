@@ -7,20 +7,39 @@ from pathlib import Path
 
 from src.eval.runs import load_run, save_run
 from src.io_utils import read_jsonl, write_jsonl
-from src.llm.client import LLMClient, response_text
+from src.llm.client import LLMClient, estimate_cost_upper_bound, response_text
 from src.llm.parsing import parse_gap_review
 from src.llm.prompts import GAP_REVIEW_SYSTEM, gap_review_prompt
 from src.paths import CACHE, INDEXES, RESULTS, RUNS, chunks_path
 from src.retrieval.base import load_chunks_by_paper, load_questions
 from src.retrieval.bm25 import BM25Retriever
-from src.retrieval.dense import DenseRetriever
-from src.retrieval.rerank import CrossEncoderScorer, ScoreCache
 from src.selection.gap_fill import followup_candidates
 from src.selection.io import load_embeddings, load_score_export
 from src.selection.mmr import mmr_select
 
 FOLLOWUP_BM25_K1 = 0.8
 FOLLOWUP_BM25_B = 0.4
+LARGE_RUN_LIMIT = 200
+
+
+def _is_parseable_gap_review(response: dict) -> bool:
+    try:
+        parse_gap_review(response_text(response))
+    except ValueError:
+        return False
+    return True
+
+
+def _parse_gap_review_retry(response: dict) -> dict:
+    try:
+        return parse_gap_review(response_text(response))
+    except ValueError:
+        return {
+            "missing": False,
+            "query": None,
+            "reason": "Retry response could not be parsed; kept the original evidence.",
+            "fallback": True,
+        }
 
 
 def main():
@@ -36,6 +55,10 @@ def main():
     parser.add_argument("--limit", type=int, help="smoke test on the first N questions")
     parser.add_argument("--sync", action="store_true")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--dry-run", action="store_true", help="estimate cache misses and worst-case spend")
+    parser.add_argument("--allow-large-run", action="store_true",
+                        help="allow more than 200 uncached review requests after budget approval")
+    parser.add_argument("--max-cost-usd", type=float, help="stop before requests exceed this spend cap")
     parser.add_argument("--rerank-cache-only", action="store_true",
                         help="fail rather than compute a missing BGE score")
     parser.add_argument("--cache", type=Path, default=CACHE / "rerank.sqlite")
@@ -45,6 +68,8 @@ def main():
     args = parser.parse_args()
     if min(args.review_k, args.followup_depth, args.ranking_limit) <= 0:
         parser.error("review-k, followup-depth, and ranking-limit must be positive")
+    if args.max_cost_usd is not None and args.max_cost_usd <= 0:
+        parser.error("max-cost-usd must be positive")
     questions = load_questions(args.split)
     if args.limit is not None:
         if args.limit <= 0:
@@ -67,7 +92,50 @@ def main():
                          # entire output allowance before emitting JSON.
                          "system": GAP_REVIEW_SYSTEM, "max_tokens": 512})
     llm = LLMClient(offline=args.offline)
+    built_requests = [llm.build_request(**request) for request in requests]
+    uncached_requests, retry_candidate_indices = [], []
+    for index, built in enumerate(built_requests):
+        cached = llm._get(llm.cache_key(built))
+        if cached is None:
+            uncached_requests.append(requests[index])
+            retry_candidate_indices.append(index)
+        elif not _is_parseable_gap_review(cached):
+            retry_candidate_indices.append(index)
+    retry_requests = [
+        {**requests[index], "max_tokens": 1024} for index in retry_candidate_indices
+    ]
+    built_retries = [llm.build_request(**request) for request in retry_requests]
+    uncached_retries = [
+        request for request, built in zip(retry_requests, built_retries, strict=True)
+        if llm._get(llm.cache_key(built)) is None
+    ]
+    worst_case_cost = (
+        estimate_cost_upper_bound(uncached_requests, batch=not args.sync)
+        + estimate_cost_upper_bound(uncached_retries, batch=not args.sync)
+    )
+    if args.dry_run:
+        print(
+            f"split={args.split} questions={len(requests)} cached={len(requests) - len(uncached_requests)} "
+            f"uncached={len(uncached_requests)} worst_case_batch_cost<="
+            f"${worst_case_cost:.4f}; no requests sent"
+        )
+        llm.db.close()
+        return
+    if len(uncached_requests) > LARGE_RUN_LIMIT and not args.allow_large_run:
+        llm.db.close()
+        raise RuntimeError(
+            f"{len(uncached_requests)} uncached requests exceed the {LARGE_RUN_LIMIT}-request "
+            "safety limit. Rerun with --allow-large-run after budget approval."
+        )
+    if args.max_cost_usd is not None and worst_case_cost > args.max_cost_usd:
+        llm.db.close()
+        raise RuntimeError(
+            f"worst-case batch spend ${worst_case_cost:.4f} exceeds the "
+            f"${args.max_cost_usd:.2f} cap; no requests sent"
+        )
     responses = llm.complete_many(requests, sync=args.sync, tag="gap-review")
+    if args.max_cost_usd is not None and llm.stats["cost_usd"] > args.max_cost_usd:
+        raise RuntimeError(f"gap-review spend ${llm.stats['cost_usd']:.4f} exceeded the cap")
     decisions: list[dict | None] = []
     retry_indices = []
     for index, response in enumerate(responses):
@@ -78,19 +146,41 @@ def main():
             retry_indices.append(index)
     if retry_indices:
         retry_requests = [{**requests[index], "max_tokens": 1024} for index in retry_indices]
+        uncached_retry_requests = [
+            request for request in retry_requests
+            if llm._get(llm.cache_key(llm.build_request(**request))) is None
+        ]
+        retry_cost_bound = estimate_cost_upper_bound(
+            uncached_retry_requests, batch=not args.sync
+        )
+        if (args.max_cost_usd is not None
+                and llm.stats["cost_usd"] + retry_cost_bound > args.max_cost_usd):
+            raise RuntimeError(
+                f"gap-review retries could exceed the ${args.max_cost_usd:.2f} cap; "
+                "retry requests were not sent"
+            )
         retry_responses = llm.complete_many(
             retry_requests, sync=args.sync, tag="gap-review-retry"
         )
+        if args.max_cost_usd is not None and llm.stats["cost_usd"] > args.max_cost_usd:
+            raise RuntimeError(f"gap-review spend ${llm.stats['cost_usd']:.4f} exceeded the cap")
         for index, response in zip(retry_indices, retry_responses, strict=True):
-            decisions[index] = parse_gap_review(response_text(response))
+            decisions[index] = _parse_gap_review_retry(response)
     decisions = [decision for decision in decisions if decision is not None]
 
     gap_questions = [q for q, decision in zip(questions, decisions, strict=True) if decision["missing"]]
     bm25 = BM25Retriever(chunks_by_paper, FOLLOWUP_BM25_K1, FOLLOWUP_BM25_B) if gap_questions else None
-    dense = DenseRetriever.from_split(args.split) if gap_questions else None
+    if gap_questions:
+        from src.retrieval.dense import DenseRetriever
+
+        dense = DenseRetriever.from_split(args.split)
+    else:
+        dense = None
     if dense:
         dense.precompute_queries([decision["query"] for decision in decisions if decision["missing"]])
     embeddings = load_embeddings(embedding_path)
+    from src.retrieval.rerank import CrossEncoderScorer, ScoreCache
+
     scorer = CrossEncoderScorer(device=args.device)
     cache = ScoreCache(args.cache, scorer.config, cache_only=args.rerank_cache_only)
     rows, feedback = [], []
@@ -127,6 +217,7 @@ def main():
     metadata = {"system": "gap_fill", "split": args.split, "n_questions": len(rows),
                 "questions_with_gap": sum(d["missing"] for d in decisions),
                 "gap_review_retries": len(retry_indices),
+                "gap_review_fallbacks": sum(bool(d.get("fallback")) for d in decisions),
                 "new_candidates": sum(len(row["added_candidates"]) for row in feedback),
                 "review_k": args.review_k, "followup_depth": args.followup_depth,
                 "followup_bm25": {"k1": FOLLOWUP_BM25_K1, "b": FOLLOWUP_BM25_B},
@@ -135,7 +226,8 @@ def main():
                 "reranker": scorer.config, "rerank_cache": rerank_stats}
     (RESULTS / f"{out.stem}_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"Saved {len(rows)} rows to {out}; gaps={metadata['questions_with_gap']}, "
-          f"new candidates={metadata['new_candidates']}")
+          f"new candidates={metadata['new_candidates']}, "
+          f"parse fallbacks={metadata['gap_review_fallbacks']}")
 
 
 if __name__ == "__main__":

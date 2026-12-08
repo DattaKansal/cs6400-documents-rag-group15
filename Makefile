@@ -56,11 +56,11 @@ rerank:
 	$(PY) -m scripts.evaluate --run runs/rerank_$(SPLIT).jsonl --split $(SPLIT)
 
 bootstrap:
-	$(PY) -m scripts.bootstrap --split val
-	$(PY) -m scripts.bootstrap --split val --unit paper
+	$(PY) -m scripts.bootstrap --split $(SPLIT)
+	$(PY) -m scripts.bootstrap --split $(SPLIT) --unit paper
 
 tables:
-	$(PY) -m scripts.make_tables --split val
+	$(PY) -m scripts.make_tables --split $(SPLIT)
 
 # No-API systems for one split, e.g. make retrieval-runs SPLIT=test
 retrieval-runs:
@@ -100,8 +100,8 @@ aspect:
 
 # Post-milestone LLM pipeline. Both stages use the Batch API and exact-request cache.
 gap-fill:
-	$(PY) -m scripts.run_gap_fill --split val
-	$(PY) -m scripts.evaluate --run runs/gap_fill_val.jsonl --split val
+	$(PY) -m scripts.run_gap_fill --split $(SPLIT) $(GAP_FILL_ARGS)
+	$(PY) -m scripts.evaluate --run runs/gap_fill_$(SPLIT).jsonl --split $(SPLIT)
 
 answers:
 	$(PY) -m scripts.generate_answers --split val
