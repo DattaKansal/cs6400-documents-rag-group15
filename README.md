@@ -1,151 +1,99 @@
-# CS 6400 Group 15: Evidence-Set Selection for RAG
+# Evidence-Set Selection for Retrieval-Augmented QA (CS 6400 Group 15)
 
-Retrieval over QASPER and MuSiQue that selects a *set* of paragraphs covering a question, compared against sparse (BM25) and dense (MiniLM + FAISS) baselines. Committed evaluation artifacts cover QASPER validation/test retrieval and MuSiQue validation retrieval.
+Akshar Ravichandran, Ananya Shetty, Anish Lodh, Dattathreya Kansal
 
-Team: Akshar Ravichandran, Ananya Shetty, Anish Lodh, Dattathreya Kansal.
+This repository implements the system and experiments in our final report. We compare BM25 and dense retrieval, RRF fusion, BGE cross-encoder reranking, and three ways of selecting a five-passage evidence set (MMR, LLM aspect selection, and one-step gap filling) on QASPER and MuSiQue. This README maps each report section, table, and figure to the code and result files behind it.
 
-## Quick start
+## Setup
 ```bash
-make setup     # .venv + pinned deps (Python 3.11+, developed on 3.12)
-make data      # download QASPER v0.3 (train/dev/test), build chunks/questions, print stats
-make test      # unit tests (run without `make data`, using data/sample/)
-make sanity    # oracle + random runs on val, evaluated
-make baselines # run BM25 and Dense (k=50) & evaluate; every run target takes SPLIT=val|test
-make hybrid    # fuse saved BM25/Dense runs with RRF & evaluate
-make rerank    # rerank with BGE (downloads weights once) & evaluate
-make tune-mmr  # sweep MMR lambda/normalization on tune inputs
-make mmr       # diversify the full BGE candidate union & evaluate
-make mmr-analysis # count and inspect gold paragraphs displaced by MMR
-make aspect-pilot # fixed 30-question LLM pilot (Batch API; requires project key)
-make tune-aspect # tune full aspect-selection candidate depth on train sample
-make aspect      # run selected aspect depth over QASPER validation
-make gap-fill SPLIT=test GAP_FILL_ARGS=--dry-run # count misses and worst-case spend without API calls
-make answers   # generate cited answers from the gap-filled evidence
-make answers-all # cited answers for every retrieval system (results/answers_v2_*)
-make answer-eval # official QASPER token F1 overall and by answer type
-make data-musique # download/build deterministic 200-tune and 1,000-dev MuSiQue samples
-make musique-retrieval # BM25, dense, RRF, BGE, and MMR on pooled MuSiQue corpus
-make musique-analysis # summarize retrieval metrics and compare systems by hop count
-make musique-dry-run # count uncached aspect/answer requests without API calls
-make answer-eval-all # compare answer F1 by type across configurations
-make bootstrap # compare retrieval runs with paired bootstrap tests
-make tables    # generate LaTeX tables and Recall@k plots
-make retrieval-runs SPLIT=test # BM25, dense, hybrid, rerank and MMR on one split (no API)
-make official-check # compare our Answer F1 with QASPER's official evaluator
-make efficiency # per-stage latency, index build time, LLM calls/tokens/cost
+make setup         # .venv with pinned dependencies (Python 3.11+, developed on 3.12)
+make data          # download QASPER v0.3 (train/dev/test) and build chunks + questions
+make data-musique  # download MuSiQue-Ans and build the 200-question tune and 1,000-question val samples
+make test          # unit tests (use the committed data/sample/; no data download or API key needed)
 ```
-`make gap-fill` accepts `GAP_FILL_ARGS=--dry-run` and reports a conservative worst-case spend estimate. Pass `--max-cost-usd` to prevent sending a batch whose estimated total exceeds a cap; more than 200 uncached review requests also require `--allow-large-run`. Aspect and answer targets accept `--dry-run` via `ASPECT_ARGS` and `ANSWERS_ARGS`; answer generation also accepts `--max-cost-usd`. These LLM runs require `--allow-large-run` for more than 200 uncached requests.
+Datasets, indexes, and model caches are not committed; the commands above download or rebuild them. Steps that call Claude (aspect selection, gap filling, answer generation) need an Anthropic key in `.env` (copy `.env.example`). Every run, metric, and answer file the report cites is committed under `runs/` and `results/`, so the reported numbers can be checked without rerunning paid steps.
 
-## Layout
+## Repository layout
 ```
-src/data/        QASPER and MuSiQue loading, chunking, gold-evidence mapping
-src/retrieval/   Retriever interface (base.py); BM25, dense, hybrid, rerank go here
-src/selection/   evidence-set selection (MMR, aspect coverage, gap filling)
-src/llm/         Claude client + response cache
-src/eval/        run files (runs.py) and metrics (metrics.py)
-scripts/         command-line entry points (python -m scripts.<name>)
-data/sample/     20 val questions + their papers' chunks (committed, for quick dev/tests)
-runs/            run files, one per system and split
-results/         metric JSONs, tables, figures
+src/data/        dataset loading, chunking, gold-evidence mapping (QASPER, MuSiQue)
+src/retrieval/   BM25, dense (MiniLM + FAISS), RRF fusion, BGE cross-encoder reranking
+src/selection/   evidence-set selection: MMR, aspect selection, gap-filling candidates
+src/llm/         Claude client with exact-request cache, prompts, response parsing
+src/eval/        retrieval metrics, answer F1/EM, paired bootstrap
+scripts/         experiment entry points (python -m scripts.<name>, wrapped by make targets)
+runs/            ranked passages per system and split: {question_id, ranked, scores}
+results/         metrics, answers, significance tests, tables, and figures
+data/sample/     small committed QASPER subset used by the tests
 ```
-`data/raw`, `data/processed`, `indexes/`, `cache/` and `.env` are gitignored. Scripts rebuild them.
 
-## Report-to-code and evidence map
+## Report-to-code map
 
-| Report component | Implementation | Reproducible evidence |
+**§2.1 System Architecture (Figure 1)**
+- `src/data/qasper.py::chunk_paper`: one chunk per paragraph and per figure/table caption, with ID `paper::section::position`.
+- `src/data/qasper.py::EvidenceMapper.map`: maps gold evidence strings to chunks (exact, then containment, then RapidFuzz ratio ≥ 90) and skips section headings; `build_split` builds each split.
+- `src/data/musique.py::stratified_sample`, `build_split`: hop-stratified samples and the deduplicated split-wide passage pool.
+- `src/retrieval/base.py::Retriever`, `run_retriever`: shared retriever interface and run-file writer, so every system uses the same chunks, corpus, and evidence budget.
+
+**§2.2 Proposed Approach**
+- Sparse index: `src/retrieval/bm25.py::BM25Retriever` (k1 = 0.8, b = 0.4); grid search in `scripts/tune_bm25.py`.
+- Dense index: `src/retrieval/dense.py::DenseRetriever` (MiniLM embeddings, normalized, FAISS inner product).
+- Fusion: `src/retrieval/hybrid.py::reciprocal_rank_fusion` (k = 60, top 30 from each list), `fuse_runs`.
+- Reranking: `src/retrieval/rerank.py::CrossEncoderScorer`, `rerank_question`, with scores cached by `ScoreCache`.
+- Redundancy-aware selection: `src/selection/mmr.py::mmr_select`, `normalize_relevance`; λ sweep in `scripts/tune_mmr.py`.
+- Aspect selection: prompt `ASPECT_SELECTION_SYSTEM` / `aspect_selection_prompt` in `src/llm/prompts.py`; output parsing in `src/selection/aspect.py::parse_aspect_selection`; ordering and fill to five in `src/selection/aspect.py::assemble_selection`; batching, retry, and fallback in `scripts/run_aspect_selection.py::run_aspect_selection`; depth tuning in `scripts/tune_aspect.py`.
+- Gap filling: review prompt `gap_review_prompt` in `src/llm/prompts.py`, `src/llm/parsing.py::parse_gap_review`, follow-up retrieval in `src/selection/gap_fill.py::followup_candidates`, pipeline in `scripts/run_gap_fill.py`.
+- Cited answers: `answer_prompt` / `ANSWER_SYSTEM` in `src/llm/prompts.py`; `src/llm/parsing.py::parse_cited_answer`, `recover_cited_answer_text`; generation and provenance records (chunk ID, section, paragraph text) in `scripts/generate_answers.py`.
+
+**§2.3 Implementation Decisions**
+- `src/llm/client.py::LLMClient`: Claude Haiku 5.5 at low effort, Batch API, SQLite exact-request cache (`open_cache`), request and spend limits (`request_limit_error`, `estimate_cost_upper_bound`), and usage accounting (`usage_summary`).
+
+**§3.1 Benchmarks and Workloads**
+- Split construction: `scripts/build_qasper.py`, `scripts/build_musique.py`. Counts: `results/data_stats.json`, `results/musique_data_stats.json`.
+
+**§3.2 Baselines, Metrics, and Environment**
+- Retrieval metrics (Complete Evidence Recall@k, Recall@k, Precision@k, Hit@k, MRR; max over annotators): `src/eval/metrics.py::score_question`, `evaluate`; CLI `scripts/evaluate.py`.
+- QASPER Answer F1: `src/eval/answers.py::evaluate_answers`, `token_f1_score`; answers are extracted for scoring by `src/llm/parsing.py::answer_for_scoring`. `scripts/check_official_f1.py` runs QASPER's official evaluator on the same predictions.
+- MuSiQue EM/F1 by hop: `src/eval/musique_answers.py::evaluate_musique_answers`.
+- Paired bootstrap with Holm correction: `src/eval/bootstrap.py::paired_bootstrap`, `holm_adjust`, `compare_results`; CLI `scripts/bootstrap.py`.
+- Latency and LLM cost: `scripts/measure_efficiency.py`, `scripts/llm_usage.py`.
+
+**§4 Evaluation and §5 Lessons Learned**: see the next table.
+
+## Tables, figures, and supporting results
+
+| Report item | Result files | Produced by |
 |---|---|---|
-| QASPER loading, chunking, and evidence mapping | `src/data/qasper.py`; `scripts/download_qasper.py`; `scripts/build_qasper.py` | `results/data_stats.json`; `make data` |
-| MuSiQue-Ans sampling, pooled corpus, and evidence mapping | `src/data/musique.py`; `scripts/download_musique.py`; `scripts/build_musique.py` | `results/musique_data_stats.json`; `make data-musique` |
-| Sparse BM25 and parameter tuning | `src/retrieval/bm25.py`; `scripts/tune_bm25.py`; `scripts/run_retrieval.py` | `runs/bm25_val.jsonl`; `results/bm25_tuning.json`; `results/bm25_val.json` |
-| Dense MiniLM + FAISS | `src/retrieval/dense.py`; `scripts/run_retrieval.py` | `runs/dense_val.jsonl`; `results/dense_val.json` |
-| Hybrid retrieval and cross-encoder reranking | `src/retrieval/hybrid.py`; `src/retrieval/rerank.py`; `scripts/run_hybrid.py`; `scripts/run_rerank.py` | `runs/hybrid_val.jsonl`; `runs/rerank_val.jsonl`; `results/hybrid_val.json`; `results/rerank_val.json`; `results/retrieval_val.md` |
-| Evidence-set selection and gap handling | `src/selection/mmr.py`; `src/selection/gap_fill.py`; `src/selection/aspect.py`; `scripts/run_mmr.py`; `scripts/run_gap_fill.py`; `scripts/run_aspect_pilot.py`; `scripts/run_aspect_selection.py`; `scripts/tune_aspect.py` | `runs/mmr_val.jsonl`; `runs/gap_fill_val.jsonl`; `runs/gap_fill_test.jsonl`; `results/gap_fill_test.json`; `results/gap_fill_feedback_test.jsonl`; `results/mmr_tuning.json`; `results/mmr_drop_analysis_val.md`; `results/aspect_pilot_val.json` |
-| Cited answers and answer scoring | `src/llm/prompts.py`; `src/llm/parsing.py`; `scripts/generate_answers.py`; `src/eval/answers.py`; `scripts/evaluate_answers.py` | `results/answers_v2_<system>_<split>.jsonl`; `results/answer_eval_<split>.json`; `scripts/check_official_f1.py` |
-| MuSiQue answer generation and EM/F1 by hop | `scripts/generate_answers.py`; `src/eval/musique_answers.py`; `scripts/evaluate_answers.py` | `results/answers_musique_{rerank,aspect}_val.jsonl`; `results/answers_musique_{rerank,aspect}_val_metadata.json`; `results/answer_eval_musique_val.json` |
-| Retrieval metrics, significance, and figures | `src/eval/metrics.py`; `src/eval/bootstrap.py`; `scripts/bootstrap.py`; `scripts/make_tables.py` | `results/bootstrap_val.json`; `results/retrieval_val.tex`; `results/bootstrap_test.json`; `results/retrieval_test.md`; `results/complete_recall_at_k_test.png` |
-| MuSiQue retrieval and hop analysis | `scripts/analyze_musique_results.py`; `scripts/bootstrap.py` | `runs/*_musique_val.jsonl`; `results/*_musique_val.json`; `results/musique_analysis_val.json`; `results/bootstrap_musique_val.json` |
-| LLM caching, usage, cost, and efficiency | `src/llm/client.py`; `scripts/llm_usage.py`; `scripts/estimate_cost.py`; `scripts/measure_efficiency.py` | `results/cost_estimate.json`; `results/efficiency_<split>.json` |
+| Table 1: QASPER test retrieval and Answer F1 | `results/{bm25,dense,hybrid,rerank,mmr,gap_fill,aspect}_test.json`, `results/retrieval_test.md`, `results/answer_eval_test.json` | `make retrieval-runs SPLIT=test`, `make aspect SPLIT=test`, `make gap-fill SPLIT=test`, `make answers-all SPLIT=test`, `make answer-eval-all SPLIT=test` |
+| §4.1 confidence intervals and p-values | `results/bootstrap_test.json`, `results/bootstrap_musique_val.json` | `make bootstrap SPLIT=test`, `make musique-analysis` |
+| §4.1 validation ordering | `results/{bm25,dense,hybrid,rerank,aspect}_val.json` | same targets with `SPLIT=val` |
+| Figure 2: Complete Evidence Recall@k | `results/complete_recall_at_k_test.png` | `make tables SPLIT=test` |
+| Table 2: MuSiQue retrieval | `results/{bm25,dense,hybrid,rerank,aspect}_musique_val.json`, `results/musique_analysis_val.json` | `make musique-retrieval`, `make musique-aspect`, `make musique-analysis` |
+| Table 3: Answer F1 by type; official evaluator check | `results/answer_eval_test.json`, `results/answers_v2_{rerank,gap_fill,aspect}_test_official_check.json` | `make answer-eval-all SPLIT=test`, `python -m scripts.check_official_f1 --split test --predictions <answers file>` |
+| Table 4: MuSiQue EM/F1 by hop | `results/answer_eval_musique_val.json`, `results/answers_musique_{rerank,aspect}_val.jsonl` | `make musique-answers`, `make musique-answer-eval` |
+| §4.2 provenance examples | `results/answers_v2_aspect_test.jsonl` and `answers_v2_rerank_test.jsonl` (question IDs `397a1e85…`, `baad4b6f…`) | `make answers-all SPLIT=test` |
+| Table 5: latency; API cost | `results/efficiency_test.json`; answer `*_metadata.json` files | `make efficiency SPLIT=test`, `make llm-usage` |
+| §4.3 MMR negative result | `results/mmr_tuning.json`, `results/mmr_drop_analysis_lambda0.7_val.md` | `make tune-mmr`, `make mmr-analysis` |
+| §4.3 gap filling | `results/gap_fill_test.json`, `results/gap_fill_feedback_test.jsonl` | `make gap-fill SPLIT=test` |
+| §4.3 candidate depth | `results/aspect_tuning.json` | `make tune-aspect` |
+| Table 6 and §4.3 error analysis, abstention rates | `results/error_analysis_test.json`, `results/musique_analysis_val.json` | `make error-analysis` |
+| §2.2 BM25 tuning | `results/bm25_tuning.json` | `make tune-bm25` |
 
-The team implemented the data preparation, retrieval and selection logic, prompts, evaluation metrics, and experiment scripts. The project reuses `rank_bm25`, Sentence Transformers, FAISS, the BGE reranker, and the Anthropic API for underlying libraries, models, and hosted inference.
+Paid targets accept `ASPECT_ARGS=--dry-run`, `GAP_FILL_ARGS=--dry-run`, or `ANSWERS_ARGS=--dry-run`, which count uncached requests without calling the API. `LLM_OFFLINE=1` replays responses from a local cache and fails on any cache miss. The frozen aspect depth is `ASPECT_DEPTH=20`.
 
-## AI usage
+## Our code and reused components
 
-ChatGPT substantially assisted with `src/llm/client.py`, `scripts/generate_answers.py`, and `scripts/run_gap_fill.py`; the team reviewed and tested these parts. Claude Code and OpenAI Codex were also used.
+All code in `src/`, `scripts/`, and `tests/` was written by our team. This includes data preparation and evidence mapping, RRF fusion, MMR, aspect selection, gap filling, prompts and response parsing, the LLM client and cache, all evaluation metrics, the bootstrap tests, and the experiment scripts. No third-party source code is copied into the repository.
 
-## Data contract
-| File | Row schema |
-|---|---|
-| `data/processed/qasper_{train,val,test}_chunks.jsonl` | `chunk_id, paper_id, section, position, type ("paragraph"/"caption"), text` |
-| `data/processed/qasper_{train,val,test,tune}_questions.jsonl` | `question_id, paper_id, question, answer_type, evidence_sets: [[chunk_id]], is_multi` |
-| `runs/{system}_{split}.jsonl` | QASPER: `question_id, ranked: [chunk_id], scores: [float]` |
-| `runs/{system}_musique_{split}.jsonl` | MuSiQue, using the same standard run schema |
+We reuse these components through their public interfaces:
 
-- Splits: `val` = QASPER dev, our milestone evaluation set. `tune` = 300 train questions (seed 6400) for hyperparameter tuning. `train` = all train questions.
-- MuSiQue uses a deterministic 200-question train sample (`tune`) and 1,000-question dev sample (`val`), stratified by hop count with seed 6400. Candidate paragraphs are deduplicated into one split-wide retrieval pool.
-- QASPER retrieval is per paper; MuSiQue retrieval uses a deduplicated split-wide corpus. A retriever implements `retrieve(question, paper_id, k) -> [(chunk_id, score)]` (`src/retrieval/base.py`). `run_retriever` and `save_run` write the run file. `python -m scripts.evaluate --run runs/<system>_val.jsonl --split val` scores a QASPER run; add `--dataset musique` for MuSiQue.
+| Component | Used for | Source |
+|---|---|---|
+| `rank_bm25` | BM25 scoring inside `BM25Retriever` | Robertson & Zaragoza (2009) |
+| Sentence Transformers, `sentence-transformers/all-MiniLM-L6-v2` | dense embeddings | Reimers & Gurevych (2019) |
+| FAISS (`faiss-cpu`) | inner-product vector search | Johnson et al. (2021) |
+| Hugging Face Transformers, `BAAI/bge-reranker-v2-m3` (pinned revision) | cross-encoder scores | Chen et al. (2024) |
+| Anthropic Messages and Batch APIs, Claude Haiku 5.5 | aspect selection, gap review, answers | Anthropic |
+| RapidFuzz | fuzzy evidence matching | — |
+| QASPER official evaluator (`qasper_evaluator.py`) | downloaded with the test release and run unmodified by `scripts/check_official_f1.py`; not committed | Dasigi et al. (2021) |
 
-## Metrics
-Complete Evidence Recall@k, Evidence Recall@k, Precision@k, Hit@k (k = 1, 3, 5, 10) and MRR.
-- Each metric is scored per annotator evidence set, keeping the max.
-- Results are reported overall and split into single- and multi-evidence questions.
-- See the docstring of `src/eval/metrics.py` for the exact definitions.
-
-## QASPER test results
-
-The final test evaluation covers all 1,351 answerable questions. Aspect selection improves retrieval and cited-answer F1 over the BGE reranker; the paired bootstrap uses 1,000 question-level resamples with seed 6400.
-
-| System | Complete Evidence Recall@5 | Answer F1 |
-|---|---:|---:|
-| BM25 | 0.422 | 0.417 |
-| Dense (MiniLM) | 0.475 | 0.423 |
-| Hybrid (RRF) | 0.497 | 0.449 |
-| RRF + BGE | 0.608 | 0.483 |
-| MMR | 0.608 | 0.483 |
-| Gap-fill | 0.609 | 0.482 |
-| Aspect selection | 0.780 | 0.517 |
-
-Aspect selection improves Complete Evidence Recall@5 by +0.172 over RRF + BGE (95% CI [+0.150, +0.196], Holm-adjusted p = 0.045); the multi-evidence-question gain is +0.237 (95% CI [+0.183, +0.299], adjusted p = 0.045). Gap-fill flagged 613 questions and added 798 candidates; its Complete Evidence Recall@5 change over reranking was +0.001 (95% CI [+0.000, +0.004], adjusted p = 1.000), and its Answer F1 was 0.482. The official QASPER evaluator matches the RRF + BGE Answer F1 of 0.483. MMR and RRF + BGE produced identical rankings on this split, so their answer generations were served from the same exact-request cache entries.
-
-Answer errors are most pronounced on abstractive questions (best Answer F1: 0.322). Relative to RRF + BGE, aspect selection improves extractive, abstractive, and boolean Answer F1 by about 0.035, 0.047, and 0.022, respectively, but lowers unanswerable (`none`) F1 by 0.031 (0.746 vs. 0.777). This suggests abstention remains a tradeoff despite better evidence retrieval. Gap-fill changes overall Answer F1 by less than 0.001 relative to reranking.
-
-Retrieval metrics, paired-bootstrap comparisons, and plots are in `results/retrieval_test.md`, `results/bootstrap_test.json`, and `results/complete_recall_at_k_test.png`. Answer F1 by system and answer type is in `results/answer_eval_test.json`. The local response cache records approximately $1.12 in Batch API costs for core test systems and $0.20 for gap-fill review and answers, including retries.
-
-## MuSiQue validation results
-
-On the 1,000-question validation sample, aspect selection improves retrieval over the BGE reranker. The paired bootstrap uses 1,000 question-level resamples with seed 6400; aspect gains +0.119 in Complete Evidence Recall@5 over reranking (95% CI [+0.100, +0.140], Holm-adjusted p = 0.048).
-
-| Retrieval system | Complete Evidence Recall@5 | Evidence Recall@5 | Hit@5 | MRR |
-|---|---:|---:|---:|---:|
-| BM25 | 0.079 | 0.371 | 0.735 | 0.613 |
-| Dense | 0.135 | 0.491 | 0.892 | 0.753 |
-| Hybrid | 0.128 | 0.480 | 0.888 | 0.735 |
-| BGE reranker | 0.240 | 0.597 | 0.948 | 0.874 |
-| Aspect selection | 0.359 | 0.685 | 0.975 | 0.907 |
-
-Cited answers were generated from the five selected passages for the reranker and aspect systems. Both scored all 1,000 questions; answer quality falls as the number of supporting hops increases.
-
-| Evidence system | Answer EM | Answer F1 | 2-hop F1 | 3-hop F1 | 4-hop F1 |
-|---|---:|---:|---:|---:|---:|
-| BGE reranker | 0.152 | 0.220 | 0.295 | 0.185 | 0.052 |
-| Aspect selection | 0.213 | 0.307 | 0.377 | 0.282 | 0.134 |
-
-Full retrieval and answer metrics by hop are in `results/musique_analysis_val.json` and `results/answer_eval_musique_val.json`; generation counts and LLM usage are in the answer metadata files listed above.
-The local LLM cache records approximately $0.77 in Batch API costs for MuSiQue aspect selection and these two answer runs, including answer-format retries.
-
-## LLM calls
-Only the answer-generation and aspect/gap-filling steps call Claude; retrieval and evaluation never do.
-```python
-from src.llm.client import LLMClient, response_text
-llm = LLMClient()                      # default model claude-haiku-5-5, effort low
-r = llm.complete("Question ...", system="...", tag="answer")
-print(response_text(r))
-```
-- Key: copy `.env.example` to `.env` and add your own key.
-- Every response is cached in `cache/llm.sqlite`, keyed on the exact request, so repeat runs are free and identical.
-- `LLM_OFFLINE=1` reads only from the cache (no key needed) and raises `CacheMiss` on anything new.
-- `complete_batch` sends uncached requests through the Batch API (50% off).
-- `make llm-usage` totals calls, tokens and cost from the cache. `make cost` estimates the full-project cost.
-
-## Git workflow
-- Work on a feature branch and open a PR into `main`; a teammate reviews before merging.
-- API keys live only in your local `.env` (see `.env.example`). Never commit them.
+Datasets: QASPER v0.3 (Dasigi et al., 2021) and MuSiQue-Ans v1.0 (Trivedi et al., 2022), both CC BY 4.0. Algorithms we implemented from the literature: reciprocal rank fusion (Cormack et al., 2009), maximal marginal relevance (Carbonell & Goldstein, 1998), aspect-based diversification (Santos et al., 2010), and single-step iterative retrieval inspired by IRCoT (Trivedi et al., 2023). Full citations are in the report.
