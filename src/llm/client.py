@@ -218,6 +218,22 @@ def estimate_cost_upper_bound(requests: list[dict], batch: bool = True) -> float
     return total
 
 
+def request_limit_error(
+    request_groups: list[list[dict]],
+    *,
+    limit: int,
+    allow_large_run: bool,
+    request_type: str,
+) -> str | None:
+    request_count = sum(len(group) for group in request_groups)
+    if request_count > limit and not allow_large_run:
+        return (
+            f"{request_count} uncached {request_type} requests exceed the {limit}-request "
+            "safety limit. Rerun with --allow-large-run after budget approval."
+        )
+    return None
+
+
 def response_text(response: dict) -> str:
     """Concatenated text blocks (thinking blocks are skipped)."""
     return "".join(b["text"] for b in response["content"] if b["type"] == "text")

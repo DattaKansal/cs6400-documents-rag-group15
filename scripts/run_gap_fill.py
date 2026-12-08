@@ -7,7 +7,12 @@ from pathlib import Path
 
 from src.eval.runs import load_run, save_run
 from src.io_utils import read_jsonl, write_jsonl
-from src.llm.client import LLMClient, estimate_cost_upper_bound, response_text
+from src.llm.client import (
+    LLMClient,
+    estimate_cost_upper_bound,
+    request_limit_error,
+    response_text,
+)
 from src.llm.parsing import parse_gap_review
 from src.llm.prompts import GAP_REVIEW_SYSTEM, gap_review_prompt
 from src.paths import CACHE, INDEXES, RESULTS, RUNS, chunks_path
@@ -121,12 +126,15 @@ def main():
         )
         llm.db.close()
         return
-    if len(uncached_requests) > LARGE_RUN_LIMIT and not args.allow_large_run:
+    limit_error = request_limit_error(
+        [uncached_requests, uncached_retries],
+        limit=LARGE_RUN_LIMIT,
+        allow_large_run=args.allow_large_run,
+        request_type="gap-review",
+    )
+    if limit_error:
         llm.db.close()
-        raise RuntimeError(
-            f"{len(uncached_requests)} uncached requests exceed the {LARGE_RUN_LIMIT}-request "
-            "safety limit. Rerun with --allow-large-run after budget approval."
-        )
+        raise RuntimeError(limit_error)
     if args.max_cost_usd is not None and worst_case_cost > args.max_cost_usd:
         llm.db.close()
         raise RuntimeError(

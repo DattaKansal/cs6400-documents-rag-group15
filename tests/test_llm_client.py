@@ -7,8 +7,15 @@ from urllib.error import HTTPError
 
 import pytest
 
-from src.llm.client import (CacheMiss, LLMClient, cost_usd, estimate_cost_upper_bound,
-                            response_text, usage_summary)
+from src.llm.client import (
+    CacheMiss,
+    LLMClient,
+    cost_usd,
+    estimate_cost_upper_bound,
+    request_limit_error,
+    response_text,
+    usage_summary,
+)
 
 
 class FakeMessage:
@@ -108,6 +115,32 @@ def test_cost_upper_bound_accounts_for_input_bytes_and_output_limit():
     expected = cost_usd("claude-haiku-5-5", 3 + 2 + 256, 100, batch=True)
 
     assert estimate == pytest.approx(expected)
+
+
+def test_request_limit_counts_uncached_retries_across_waves():
+    request_groups = [[{}] * 100, [{}] * 60, [{}] * 41]
+
+    error = request_limit_error(
+        request_groups,
+        limit=200,
+        allow_large_run=False,
+        request_type="answer-generation",
+    )
+
+    assert error is not None
+    assert "201 uncached answer-generation requests" in error
+    assert request_limit_error(
+        [[{}] * 200],
+        limit=200,
+        allow_large_run=False,
+        request_type="answer-generation",
+    ) is None
+    assert request_limit_error(
+        request_groups,
+        limit=200,
+        allow_large_run=True,
+        request_type="answer-generation",
+    ) is None
 
 
 def test_complete_many_dispatches_to_sync_or_batch(llm):

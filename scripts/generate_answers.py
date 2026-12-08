@@ -7,7 +7,12 @@ from pathlib import Path
 
 from src.eval.runs import load_run
 from src.io_utils import read_jsonl, write_jsonl
-from src.llm.client import LLMClient, estimate_cost_upper_bound, response_text
+from src.llm.client import (
+    LLMClient,
+    estimate_cost_upper_bound,
+    request_limit_error,
+    response_text,
+)
 from src.llm.parsing import parse_cited_answer, recover_cited_answer_text
 from src.llm.prompts import ANSWER_SYSTEM, answer_prompt
 from src.paths import DATASETS, RESULTS, RUNS, artifact_stem, chunks_path, questions_path
@@ -104,12 +109,15 @@ def main():
               f"worst_case_cost<=${worst_case_cost:.4f}; no requests sent")
         llm.db.close()
         return
-    if uncached > 200 and not args.allow_large_run:
+    limit_error = request_limit_error(
+        [uncached_requests, uncached_retry_requests, uncached_second_retry_requests],
+        limit=200,
+        allow_large_run=args.allow_large_run,
+        request_type="answer-generation",
+    )
+    if limit_error:
         llm.db.close()
-        raise RuntimeError(
-            f"{uncached} uncached requests exceed the 200-request safety limit. "
-            "Coordinate with the team about the shared API budget, then rerun with --allow-large-run."
-        )
+        raise RuntimeError(limit_error)
     if args.max_cost_usd is not None and worst_case_cost > args.max_cost_usd:
         llm.db.close()
         raise RuntimeError(
