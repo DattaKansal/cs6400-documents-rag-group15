@@ -66,9 +66,11 @@ results/         metric JSONs, tables, figures
 | MuSiQue retrieval and hop analysis | `scripts/analyze_musique_results.py`; `scripts/bootstrap.py` | `runs/*_musique_val.jsonl`; `results/*_musique_val.json`; `results/musique_analysis_val.json`; `results/bootstrap_musique_val.json` |
 | LLM caching, usage, cost, and efficiency | `src/llm/client.py`; `scripts/llm_usage.py`; `scripts/estimate_cost.py`; `scripts/measure_efficiency.py` | `results/cost_estimate.json`; `results/efficiency_<split>.json` |
 
+The team implemented the data preparation, retrieval and selection logic, prompts, evaluation metrics, and experiment scripts. The project reuses `rank_bm25`, Sentence Transformers, FAISS, the BGE reranker, and the Anthropic API for underlying libraries, models, and hosted inference.
+
 ## AI usage
 
-Parts of this code were written with AI coding assistants (Claude Code, OpenAI Codex) and reviewed and tested by the team.
+ChatGPT substantially assisted with `src/llm/client.py`, `scripts/generate_answers.py`, and `scripts/run_gap_fill.py`; the team reviewed and tested these parts. Claude Code and OpenAI Codex were also used.
 
 ## Data contract
 | File | Row schema |
